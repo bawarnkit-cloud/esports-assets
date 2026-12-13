@@ -1,0 +1,191 @@
+/* =============================================================================
+   TEAMS — Minimal List Page
+   ============================================================================= */
+
+.tm-page {
+    --tm-muted: rgba(255, 255, 255, 0.4);
+    --tm-transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 100vh;
+    padding: 0 0 80px;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+/* ── Hero ── */
+.tm-hero {
+    margin-bottom: 32px;
+    padding: 24px 0;
+}
+
+.tm-hero-text h1 {
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: rgba(255, 255, 255, 0.95);
+    margin: 0 0 8px 0;
+    line-height: 1;
+}
+
+.tm-hero-text p {
+    font-size: 14px;
+    color: var(--tm-muted);
+    margin: 0;
+    letter-spacing: 0.01em;
+}
+
+#tmCountBadge {
+    color: #fff;
+    font-weight: 600;
+}
+
+/* ── Search ── */
+.tm-search-wrap {
+    position: relative;
+    margin-bottom: 40px;
+    max-width: 480px;
+}
+
+.tm-search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--tm-muted);
+    pointer-events: none;
+    transition: color var(--tm-transition);
+}
+
+.tm-search-wrap:focus-within .tm-search-icon {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.tm-search {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 14px 20px 14px 44px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    outline: none;
+    transition: all var(--tm-transition);
+    box-sizing: border-box;
+}
+
+.tm-search:focus {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.tm-search::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── Minimal Grid ── */
+.tm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.tm-card-link {
+    text-decoration: none;
+    display: block;
+}
+
+.tm-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all var(--tm-transition);
+}
+
+.tm-card:hover {
+    background: color-mix(in srgb, var(--tm-color, #1db954) 8%, rgba(255, 255, 255, 0.03));
+    border-color: color-mix(in srgb, var(--tm-color, #1db954) 40%, rgba(255, 255, 255, 0.15));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--tm-color, #1db954) 15%, rgba(0, 0, 0, 0.4));
+}
+
+.tm-card-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: border-color var(--tm-transition);
+}
+
+.tm-card:hover .tm-card-logo {
+    border-color: color-mix(in srgb, var(--tm-color, #1db954) 40%, rgba(255, 255, 255, 0.1));
+}
+
+.tm-card-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+    box-sizing: border-box;
+    transition: transform 0.4s ease;
+}
+
+.tm-card:hover .tm-card-logo img {
+    transform: scale(1.08);
+}
+
+.tm-card-logo-placeholder {
+    color: rgba(255, 255, 255, 0.1);
+}
+
+.tm-card-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    transition: color var(--tm-transition);
+}
+
+.tm-card:hover .tm-card-name {
+    color: #fff;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--tm-color, #1db954) 50%, transparent);
+}
+
+.tm-card-arrow {
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.15);
+    transition: all var(--tm-transition);
+}
+
+.tm-card:hover .tm-card-arrow {
+    color: var(--tm-color, #1db954);
+    transform: translateX(4px);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tm-color, #1db954) 40%, transparent));
+}
+
+/* ── Empty ── */
+.tm-empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 80px 20px;
+    color: var(--tm-muted);
+    grid-column: 1 / -1;
+}
+
+.tm-empty-icon {
+    opacity: 0.2;
+}
+
+.tm-empty p {
+    font-size: 15px;
+    margin: 0;
+}

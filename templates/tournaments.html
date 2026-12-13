@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Tournaments - Esports Hub{% endblock %}
+
+{% block bg_video %}
+<div class="bg-video-wrap">
+    <video class="bg-video bg-vid active" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/slam.mp4"
+           data-src-mobile="/static/videos/tmb1.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/slam2.mp4"
+           data-src-mobile="/static/videos/tmb2.mp4">
+    </video>
+</div>
+
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+
+{% block extra_style %}
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<div class="trn-page">
+
+    {# ── PAGE HEADER ── #}
+    <div class="trn-masthead" data-reveal>
+        <div class="trn-masthead-bg"></div>
+        <div class="trn-masthead-inner">
+            <div class="trn-eyebrow">EP-DIA</div>
+            <h1 class="trn-big-title">TOURNAMENTS</h1>
+            <div class="trn-count-strip">
+                <span class="trn-count-num">{{ tournaments | length }}</span>
+                <span class="trn-count-label">รายการแข่งขัน</span>
+            </div>
+        </div>
+        <input class="trn-search" id="trnSearch" placeholder="Search..." oninput="filterTrn()" autocomplete="off">
+    </div>
+
+    {# ── LIST ── #}
+    <div class="trn-list" id="trnGrid" data-reveal data-delay="1">
+        {% for t in tournaments %}
+        <a href="/tournament/{{ t.tournament_id }}" class="trn-row"
+            data-name="{{ t.name | lower }} {{ (t.game_name or '') | lower }}" data-idx="{{ loop.index0 }}">
+
+            <div class="trn-row-fill"></div>
+
+            <div class="trn-row-num">{{ "%02d" % loop.index }}</div>
+
+            <div class="trn-row-main">
+                <div class="trn-row-name">{{ t.name }}</div>
+                <div class="trn-row-meta">
+                    {% if t.game_name %}
+                    <span class="trn-tag game"><img src="/static/images/44.png" class="trn-ico"> {{ t.game_name
+                        }}</span>
+                    {% endif %}
+                    {% if t.location %}
+                    <span class="trn-tag"><img src="/static/images/Tour.png" class="trn-ico"> {{ t.location }}</span>
+                    {% endif %}
+                    {% if t.date %}
+                    <span class="trn-tag"><img src="/static/images/score-board.png" class="trn-ico"> {{ t.date }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="trn-row-go">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+            </div>
+        </a>
+        {% else %}
+        <div class="trn-empty">ยังไม่มีข้อมูล</div>
+        {% endfor %}
+    </div>
+
+    <div id="trnEmpty" class="trn-empty" style="display:none;">ไม่พบทัวร์นาเมนต์ที่ค้นหา</div>
+
+</div>
+
+
+<script src="/static/tournaments-page.js"></script>
+
+{% endblock %}

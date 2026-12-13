@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team.team_name }} - Esports Hub{% endblock %}
+
+{% block body_class %}team-detail-page{% endblock %}
+
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline
+       data-src-pc="/static/videos/csm.mp4"
+       data-src-mobile="/static/videos/csms2.mp4">
+</video>
+{% endblock %}
+
+{% block content %}
+
+{% if is_admin %}
+<div class="admin-bar" data-reveal>
+    <span class="admin-bar-label">Admin</span>
+    <div class="admin-bar-sep"></div>
+    <a href="#" onclick="feOpen('editTeamPopup');return false;">✏️ Edit Team</a>
+    <a href="/admin?tab=players">👤 Players</a>
+    <a href="/admin" class="ab-primary">⚙️ Admin Panel</a>
+</div>
+
+{# ── Edit Team Popup ── #}
+<div class="fe-modal" id="editTeamPopup">
+    <div class="fe-modal-card">
+        <button class="fe-modal-close" onclick="feClose('editTeamPopup')">&times;</button>
+        <h2>Edit Team</h2>
+        <form method="POST" action="/admin/edit_team/{{ team.team_id }}" enctype="multipart/form-data">
+            <input type="hidden" name="redirect_to" value="/team/{{ team.team_id }}">
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Team Name</label>
+                    <input type="text" name="name" value="{{ team.team_name }}" required>
+                </div>
+                <div class="fe-row">
+                    <label>Short Name</label>
+                    <input type="text" name="short_name" value="{{ team.short_name or '' }}">
+                </div>
+            </div>
+            <div class="fe-row">
+                <label>Description</label>
+                <textarea name="description">{{ team.description or '' }}</textarea>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Founded Year</label>
+                    <input type="number" name="founded_year" value="{{ team.founded_year or '' }}">
+                </div>
+                <div class="fe-row">
+                    <label>Brand Color</label>
+                    <input type="color" name="brand_color" value="{{ team.brand_color or '#ff3c1e' }}">
+                </div>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Instagram</label>
+                    <input type="text" name="instagram" value="{{ team.instagram or '' }}">
+                </div>
+                <div class="fe-row">
+                    <label>YouTube</label>
+                    <input type="text" name="youtube" value="{{ team.youtube or '' }}">
+                </div>
+            </div>
+            <div class="fe-row">
+                <label>Achievements</label>
+                <textarea name="achievements">{{ team.achievements or '' }}</textarea>
+            </div>
+            <div class="fe-row">
+                <label>Tournaments</label>
+                <select name="tournament_id" multiple style="min-height:80px;">
+                    {% for tr in all_tournaments %}
+                    <option value="{{ tr.tournament_id }}" {% if tr.tournament_id in tournaments|map(attribute='tournament_id')|list %}selected{% endif %}>{{ tr.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="fe-row">
+                <label>Logo</label>
+                <input type="file" name="logo" accept="image/*">
+            </div>
+            <button type="submit" class="fe-modal-submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{# ── กำหนดสีจาก DB, fallback เป็น #ff3c1e ── #}
+{% set brand = team.brand_color if team.brand_color else '#ff3c1e' %}
+
+{# ── inject CSS variables inline to prevent auto-formatter breaking it ── #}
+<div
+  style="display: contents; --brand: {{ brand | trim }}; --brand-44: {{ brand | trim }}44; --brand-1a: {{ brand | trim }}1a;">
+
+  {# ─── HERO BANNER ─── #}
+  <div class="th-hero" data-reveal>
+    <div class="th-hero-bg"></div>
+    <div class="th-hero-noise"></div>
+    <div class="th-hero-inner">
+      <div class="th-identity">
+        <div class="th-logo-wrap">
+          {% if team.logo %}
+          <img src="/img/team_logo/{{ team.team_id }}" class="th-logo" alt="{{ team.team_name }}">
+          {% else %}
+          <div class="th-logo-ph">?</div>
+          {% endif %}
+          <div class="th-logo-ring"></div>
+        </div>
+        <div class="th-meta">
+          <div class="th-tag">ESPORTS TEAM</div>
+          <h1 class="th-name">{{ team.team_name }}</h1>
+          <p class="th-desc">{{ team.description }}</p>
+          <div class="th-actions">
+            <form method="POST" action="/favorite/team/{{ team.team_id }}">
+              <input type="hidden" name="next" value="/team/{{ team.team_id }}">
+              <button class="fav-btn {{ 'active' if is_fav_team else '' }}">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="{{ 'currentColor' if is_fav_team else 'none' }}"
+                  stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                {% if is_fav_team %}Following{% else %}Follow Team{% endif %}
+              </button>
+            </form>
+            <div class="th-game-pills">
+              {% for g in games %}
+              <span class="th-game-pill">
+                {% if g.logo %}<img src="/img/game_logo/{{ g.game_id }}" alt="">{% endif %}
+                {{ g.game_name }}
+              </span>
+              {% endfor %}
+            </div>
+            {% if team.instagram or team.youtube %}
+            <div class="th-socials">
+              {% if team.instagram %}
+              <a href="https://instagram.com/{{ team.instagram.lstrip('@') }}" target="_blank" class="th-social-btn ig"
+                title="{{ team.instagram }}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+              </a>
+              {% endif %}
+              {% if team.youtube %}
+              <a href="{{ team.youtube if '://' in team.youtube else 'https://youtube.com/@' ~ team.youtube.lstrip('@') }}"
+                target="_blank" class="th-social-btn yt" title="YouTube">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+              </a>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ─── TOURNAMENTS ─── #}
+  {% if tournaments %}
+  <section class="td-section" data-reveal>
+    <div class="td-section-head">
+      <svg class="td-section-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+      </svg>
+      <h2>Tournaments</h2>
+    </div>
+    <div class="team-tournaments">
+      {% for t in tournaments %}
+      <a href="/tournament/{{ t.tournament_id }}" class="team-t-row">
+        <div class="tt-icon">
+          {% if t.game_logo %}<img src="/img/game_logo/{{ t.game_id }}"
+            style="width:36px;height:36px;object-fit:contain;border-radius:6px;">
+          {% else %}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+          </svg>
+          {% endif %}
+        </div>
+        <div class="tt-info">
+          <h4>{{ t.name }}</h4>
+          <p>
+            <span class="tt-meta-item">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 6H3" />
+                <path d="M10 12H3" />
+                <path d="M10 18H3" />
+                <circle cx="17" cy="15" r="3" />
+                <path d="M20.2 18.2 22 20" />
+              </svg>
+              {{ t.game_name }}
+            </span>
+            {% if t.location %}
+            <span class="tt-meta-item">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {{ t.location }}
+            </span>
+            {% endif %}
+            {% if t.date %}
+            <span class="tt-meta-item">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              {{ t.date }}
+            </span>
+            {% endif %}
+          </p>
+        </div>
+        {% if t.prize_pool %}
+        <span class="tt-prize">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          ${{ "{:,}".format(t.prize_pool|int) }}
+        </span>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ─── GAMES ─── #}
+  <section class="td-section" data-reveal data-delay="1">
+    <div class="td-section-head">
+      <svg class="td-section-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="12" x2="10" y2="12" />
+        <line x1="8" y1="10" x2="8" y2="14" />
+        <circle cx="15.5" cy="11" r="1" />
+        <circle cx="17.5" cy="13" r="1" />
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+      </svg>
+      <h2>Games Played</h2>
+    </div>
+    <div class="td-games-grid">
+      {% for g in games %}
+      <a href="/game/{{ g.game_id }}" class="td-game-card">
+        <div class="td-game-img-wrap">
+          {% if g.logo %}<img src="/img/game_logo/{{ g.game_id }}" alt="{{ g.game_name }}">
+          {% else %}<div class="td-game-noimg">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="6" y1="12" x2="10" y2="12" />
+              <line x1="8" y1="10" x2="8" y2="14" />
+              <circle cx="15.5" cy="11" r="1" />
+              <circle cx="17.5" cy="13" r="1" />
+              <rect x="2" y="6" width="20" height="12" rx="2" />
+            </svg>
+          </div>{% endif %}
+          <div class="td-game-overlay"></div>
+        </div>
+        <div class="td-game-label">
+          <span>{{ g.game_name }}</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+      </a>
+      {% else %}
+      <p style="color:#555;">ยังไม่มีข้อมูลเกมที่ลงแข่ง</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ─── TEAM STATS ─── #}
+  <section class="td-section" data-reveal data-delay="1.5">
+    <div class="td-section-head">
+      <svg class="td-section-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </svg>
+      <h2>Team Stats</h2>
+    </div>
+    <div class="team-stats-container" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 40px; display: flex; justify-content: center; align-items: center; max-width: 600px; margin: 0 auto;">
+      <canvas id="teamRadar" width="350" height="350" style="max-width:100%;"></canvas>
+    </div>
+  </section>
+
+  <div class="td-divider"></div>
+
+  {# ─── PLAYERS ─── #}
+  <section class="td-section" data-reveal data-delay="2">
+    <div class="td-section-head">
+      <svg class="td-section-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <h2>Players</h2>
+    </div>
+
+    <div class="game-tabs">
+      {% for g in games %}
+      <div class="game-tab {% if loop.first %}active{% endif %}" data-game="{{ g.game_id }}"
+        onclick="switchGameTab('{{ g.game_id }}', this)">
+        {% if g.logo %}<img src="/img/game_logo/{{ g.game_id }}" alt="">{% endif %}
+        {{ g.game_name }}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% for g in games %}
+    {% set game_players = players | selectattr("game_id", "equalto", g.game_id) | list %}
+    <div class="game-players-section {% if loop.first %}active{% endif %}" id="game-players-{{ g.game_id }}">
+      {% if game_players %}
+      <div class="carousel-wrapper">
+        <button class="carousel-btn prev" id="prev-{{ g.game_id }}"
+          onclick="slideCarousel('{{ g.game_id }}', -1)">‹</button>
+        <div class="carousel-track-container">
+          <div class="carousel-track" id="track-{{ g.game_id }}">
+            {% for p in game_players %}
+            <div class="player-slide">
+              <form method="POST" action="/favorite/player/{{ p.player_id }}"
+                style="position:absolute;top:10px;right:10px;z-index:20;">
+                <input type="hidden" name="next" value="/team/{{ team.team_id }}">
+                <button class="fav-btn-sm {{ 'active' if p.player_id in fav_players else '' }}" type="submit">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path
+                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                  </svg>
+                </button>
+              </form>
+              <div class="flip-inner">
+                <div class="flip-front">
+                  {% if p.image %}<img src="/img/player/{{ p.player_id }}" alt="{{ p.nickname }}">
+                  {% else %}<div class="no-photo">
+                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor"
+                      stroke-width="1.5">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M20 21a8 8 0 1 0-16 0" />
+                    </svg>
+                  </div>{% endif %}
+                  <div class="card-info">
+                    <h3>{{ p.nickname }}</h3>
+                    <p class="role">{{ p.role }}</p>
+                  </div>
+                </div>
+                <a href="{{ url_for('public.player_detail', id=p.player_id) }}" class="flip-back">
+                  {% if p.image %}<img src="/img/player/{{ p.player_id }}" class="back-avatar"
+                    alt="{{ p.nickname }}">
+                  {% else %}<div class="back-no-avatar">
+                    <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor"
+                      stroke-width="1.5">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M20 21a8 8 0 1 0-16 0" />
+                    </svg>
+                  </div>{% endif %}
+                  <h3>{{ p.nickname }}</h3>
+                  <div class="back-role">{{ p.role }}</div>
+                  <div class="back-game">{{ p.game_name }}</div>
+                  <div class="back-hint">View Profile →</div>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <button class="carousel-btn next" id="next-{{ g.game_id }}"
+          onclick="slideCarousel('{{ g.game_id }}', 1)">›</button>
+        <div class="carousel-dots" id="dots-{{ g.game_id }}"></div>
+      </div>
+      {% else %}
+      <p style="color:#555; padding:20px 0;">ยังไม่มีผู้เล่นในเกมนี้</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <script src="/static/team_detail.js"></script>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="application/json" id="teamRadarData">
+{
+    "labels": {{ stat_labels | safe }},
+    "data": [{{ team.stat1 or 0 }}, {{ team.stat2 or 0 }}, {{ team.stat3 or 0 }}, {{ team.stat4 or 0 }}, {{ team.stat5 or 0 }}, {{ team.stat6 or 0 }}],
+    "color": "{{ team.brand_color or '#ff3c1e' }}"
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var el = document.getElementById('teamRadarData');
+    if (!el) return;
+    var payload = JSON.parse(el.textContent);
+
+    var ctx = document.getElementById('teamRadar');
+    if (!ctx) return;
+
+    // Helper: convert hex to rgba
+    function hexToRgba(hex, alpha) {
+        var c;
+        if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+            c= hex.substring(1).split('');
+            if(c.length== 3){
+                c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+            }
+            c= '0x'+c.join('');
+            return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+alpha+')';
+        }
+        return 'rgba(255,60,30,'+alpha+')';
+    }
+
+    var brandColor = payload.color || '#ff3c1e';
+    var bgColor = hexToRgba(brandColor, 0.15);
+
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: payload.labels,
+            datasets: [{
+                data: payload.data,
+                backgroundColor: bgColor,
+                borderColor: brandColor,
+                borderWidth: 2,
+                pointBackgroundColor: brandColor,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { display: false, stepSize: 20 },
+                    grid: { color: 'rgba(255,255,255,0.08)' },
+                    angleLines: { color: 'rgba(255,255,255,0.08)' },
+                    pointLabels: {
+                        color: 'rgba(255,255,255,0.7)',
+                        font: { size: 13, weight: '600', family: "'Inter', sans-serif" }
+                    }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+});
+</script>
+{% endblock %}

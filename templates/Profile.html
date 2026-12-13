@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - {{ user.username }}{% endblock %}
+
+{% block bg_video %}
+<div class="bg-video-wrap">
+    <video class="bg-video bg-vid active" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/pro.mp4"
+           data-src-mobile="/static/videos/promb1.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/pro1.mp4"
+           data-src-mobile="/static/videos/promb.mp4">
+    </video>
+
+</div>
+
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+
+{% block extra_style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{# ===== PROFILE HERO ===== #}
+<div class="ph-wrapper">
+
+    {# — Hero Banner — #}
+    <div class="ph-banner" data-reveal>
+        <div class="ph-banner-glow"></div>
+        <div class="ph-banner-grid"></div>
+
+        <div class="ph-hero-inner">
+            <div class="ph-avatar-ring">
+                <label for="avatarInput" class="ph-avatar" title="เปลี่ยนรูปโปรไฟล์">
+                    {% if user.avatar %}
+                    <img src="/img/my_avatar" alt="avatar" class="ph-avatar-img">
+                    {% else %}
+                    <span class="ph-avatar-emoji"><img src="/static/images/id-card.png" class="ico-lg"></span>
+                    {% endif %}
+                    <div class="ph-avatar-overlay">📷</div>
+                </label>
+                <form id="avatarForm" method="POST" action="/profile/upload_avatar" enctype="multipart/form-data"
+                    style="display:none;">
+                    <input type="file" id="avatarInput" name="avatar" accept="image/*"
+                        onchange="document.getElementById('avatarForm').submit()">
+                </form>
+                <svg class="ph-ring-svg" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="url(#ringGrad)" stroke-width="2.5"
+                        stroke-dasharray="6 4" />
+                </svg>
+                <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1db954" class="ring-stop" />
+                        <stop offset="100%" stop-color="#0a7a33" class="ring-stop" />
+                    </linearGradient>
+                </defs>
+                <div class="ph-online-dot"></div>
+            </div>
+
+            <div class="ph-hero-info">
+                <h1 class="ph-username">{{ user.display_name or user.username }}</h1>
+                <div class="ph-badges">
+                    <span class="ph-role-badge">{{ user.role }}</span>
+                    <span class="ph-member-badge">⚡ Member</span>
+                    <button class="ph-edit-btn"
+                        onclick="document.getElementById('editProfileModal').classList.add('open')">✏️ แก้ไข</button>
+                </div>
+                {% if user.bio %}
+                <p class="ph-bio">{{ user.bio }}</p>
+                {% endif %}
+                <div class="ph-stats-row">
+                    <div class="ph-stat">
+                        <span class="ph-stat-num">{{ fav_teams|length }}</span>
+                        <span class="ph-stat-label">ทีม</span>
+                    </div>
+                    <div class="ph-stat-divider"></div>
+                    <div class="ph-stat">
+                        <span class="ph-stat-num">{{ fav_players|length }}</span>
+                        <span class="ph-stat-label">ผู้เล่น</span>
+                    </div>
+                    <div class="ph-stat-divider"></div>
+                    <div class="ph-stat">
+                        <span class="ph-stat-num">{{ fav_games|length }}</span>
+                        <span class="ph-stat-label">เกม</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== TABS NAV ===== #}
+    <div class="ph-tabs" id="phTabs" data-reveal data-delay="1">
+        <button class="ph-tab active" data-tab="teams">
+            <span class="ph-tab-icon"><img src="/static/images/46.png" class="ico-sm ico-green"></span> ทีมที่ชอบ
+            <span class="ph-tab-count">{{ fav_teams|length }}</span>
+        </button>
+        <button class="ph-tab" data-tab="players">
+            <span class="ph-tab-icon"><img src="/static/images/47.png" class="ico-sm ico-green"></span>
+            ผู้เล่นที่ชอบ
+            <span class="ph-tab-count">{{ fav_players|length }}</span>
+        </button>
+        <button class="ph-tab" data-tab="games">
+            <span class="ph-tab-icon"><img src="/static/images/20.png" class="ico-sm ico-green"></span> เกมที่ชอบ
+            <span class="ph-tab-count">{{ fav_games|length }}</span>
+        </button>
+        <div class="ph-tab-indicator" id="phTabIndicator"></div>
+    </div>
+
+    {# ===== TAB PANELS ===== #}
+
+    {# — TEAMS — #}
+    <div class="ph-panel active" id="tab-teams">
+        {% if fav_teams %}
+        <div class="ph-team-grid">
+            {% for t in fav_teams %}
+            <a href="/team/{{ t.team_id }}" class="ph-team-card">
+                <div class="ph-tc-shine"></div>
+                <div class="ph-tc-img-wrap">
+                    {% if t.logo %}
+                    <img src="/img/team_logo/{{ t.team_id }}" alt="{{ t.team_name }}">
+                    {% else %}
+                    <div class="ph-tc-placeholder"><img src="/static/images/teams.png" class="ico"></div>
+                    {% endif %}
+                </div>
+                <div class="ph-tc-name">{{ t.team_name }}</div>
+                <div class="ph-tc-arrow">→</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="ph-empty">
+            <div class="ph-empty-icon"><img src="/static/images/teams.png" class="ico-lg"></div>
+            <p>ยังไม่มีทีมที่ชอบ</p>
+            <span>กด <img src="/static/images/star.png" class="ico-sm ico-green"> ที่หน้าทีมได้เลย</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {# — PLAYERS — #}
+    <div class="ph-panel" id="tab-players">
+        {% if fav_players %}
+        <div class="ph-player-list">
+            {% for p in fav_players %}
+            <a href="/player/{{ p.player_id }}" class="ph-player-row">
+                <div class="ph-pr-img-wrap">
+                    {% if p.image %}
+                    <img src="/img/player/{{ p.player_id }}" alt="{{ p.nickname }}">
+                    {% else %}
+                    <div class="ph-pr-placeholder"><img src="/static/images/player.png" class="ico"></div>
+                    {% endif %}
+                </div>
+                <div class="ph-pr-info">
+                    <strong>{{ p.nickname }}</strong>
+                    <small>{{ p.team_name }}</small>
+                </div>
+                <span class="ph-pr-role">{{ p.role }}</span>
+                <span class="ph-pr-arrow">→</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="ph-empty">
+            <div class="ph-empty-icon"><img src="/static/images/player.png" class="ico-lg"></div>
+            <p>ยังไม่มีผู้เล่นที่ชอบ</p>
+            <span>กด <img src="/static/images/star.png" class="ico-sm ico-green"> ที่หน้าทีมได้เลย</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {# — GAMES — #}
+    <div class="ph-panel" id="tab-games">
+        {% if fav_games %}
+        <div class="ph-game-grid">
+            {% for g in fav_games %}
+            <a href="/game/{{ g.game_id }}" class="ph-game-card">
+                <div class="ph-gc-bg"></div>
+                {% if g.game_logo %}
+                <img src="/img/game_logo/{{ g.game_id }}" alt="{{ g.game_name }}">
+                {% else %}
+                <div class="ph-gc-placeholder"><img src="/static/images/game.png" class="ico"></div>
+                {% endif %}
+                <span>{{ g.game_name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="ph-empty">
+            <div class="ph-empty-icon"><img src="/static/images/game.png" class="ico-lg"></div>
+            <p>ยังไม่มีเกมที่ชอบ</p>
+            <span>กด <img src="/static/images/star.png" class="ico-sm ico-green"> ที่หน้าเกมได้เลย</span>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{# ===== PROFILE STYLES ===== #}
+
+
+
+{# ===== EDIT PROFILE MODAL ===== #}
+<div class="ep-modal-overlay" id="editProfileModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="ep-modal">
+        <div class="ep-modal-header">
+            <h3>✏️ แก้ไขโปรไฟล์</h3>
+            <button class="ep-modal-close"
+                onclick="document.getElementById('editProfileModal').classList.remove('open')">✕</button>
+        </div>
+        <form method="POST" action="/profile/edit" class="ep-form" enctype="multipart/form-data">
+            <div class="ep-field">
+                <label>รูปโปรไฟล์</label>
+                <div class="ep-avatar-row">
+                    <div class="ep-avatar-preview" id="epAvatarPreview">
+                        {% if user.avatar %}
+                        <img src="/img/my_avatar" id="epAvatarImg">
+                        {% else %}
+                        <span id="epAvatarEmoji"><img src="/static/images/id-card.png" class="ico-lg"></span>
+                        {% endif %}
+                    </div>
+                    <label class="ep-avatar-upload-btn" for="epAvatarInput">
+                        📷 เลือกรูป
+                        <input type="file" id="epAvatarInput" name="avatar" accept="image/*"
+                            onchange="previewAvatar(this)">
+                    </label>
+                </div>
+            </div>
+            <div class="ep-field">
+                <label>ชื่อที่แสดง</label>
+                <input type="text" name="display_name" value="{{ user.display_name or '' }}"
+                    placeholder="{{ user.username }}" maxlength="100">
+            </div>
+            <div class="ep-field">
+                <label>Bio</label>
+                <textarea name="bio" rows="3" maxlength="300"
+                    placeholder="แนะนำตัวสั้นๆ...">{{ user.bio or '' }}</textarea>
+            </div>
+            <div class="ep-field">
+                <label>รหัสผ่านใหม่ <span
+                        style="opacity:0.4;font-weight:400;">(เว้นว่างถ้าไม่ต้องการเปลี่ยน)</span></label>
+                <input type="password" name="new_password" placeholder="••••••••">
+            </div>
+            <div class="ep-actions">
+                <button type="button" class="ep-cancel"
+                    onclick="document.getElementById('editProfileModal').classList.remove('open')">ยกเลิก</button>
+                <button type="submit" class="ep-save">บันทึก</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+<script src="/static/profile-page.js"></script>
+
+
+{% endblock %}

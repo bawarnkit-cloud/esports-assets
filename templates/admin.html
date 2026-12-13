@@ -1,0 +1,1919 @@
+{% extends "base.html" %}
+
+{% set bg_map = {
+'dashboard': '/static/videos/urouta.mp4',
+'users': '/static/videos/yuta0.mp4',
+'games': '/static/videos/pochita.mp4',
+'teams': '/static/videos/pochita1.mp4',
+'players': '/static/videos/pochita2.mp4',
+'tournaments': '/static/videos/domain.mp4',
+'scores': '/static/videos/pochita3.mp4',
+'characters': '/static/videos/csms2.mp4'
+} %}
+{% set video_src = bg_map.get(tab, '/static/videos/urouta.mp4') %}
+{% set bg_mobile_map = {
+'dashboard': '/static/videos/dashbordadmb.mp4',
+'users': '/static/videos/useradmb.mp4',
+'games': '/static/videos/pochita1.mp4',
+'teams': '/static/videos/pochita.mp4',
+'players': '/static/videos/pochita3.mp4',
+'tournaments': '/static/videos/csms2.mp4',
+'scores': '/static/videos/pochita2.mp4',
+'characters': '/static/videos/domain.mp4'
+} %}
+{% set video_src_mobile = bg_mobile_map.get(tab, '/static/videos/yuta0.mp4') %}
+
+{% block title %}Admin Panel — Apex Esports League{% endblock %}
+
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline
+       data-src-pc="{{ video_src }}"
+       data-src-mobile="{{ video_src_mobile }}">
+</video>
+<div class="admin-bg-overlay"></div>
+<script>document.body.classList.add('admin-page');</script>
+{% endblock %}
+
+{% block sidebar_title %}{% endblock %}
+{% block sidebar_links %}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-logo">
+            <img src="/static/images/53.png" alt="Logo" style="width:50%; height:50%; object-fit:contain;">
+            <div class="sidebar-logo-text">
+                <div class="org-name">Esports</div>
+                <div class="org-subtitle">Admin Panel</div>
+            </div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label">Main</div>
+        <nav class="sidebar-nav">
+            <a href="/admin?tab=dashboard" class="sidebar-nav-item {% if tab=='dashboard' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/monitor.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/admin?tab=users" class="sidebar-nav-item {% if tab=='users' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/id-card.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>users</span>
+            </a>
+            <a href="/admin?tab=games" class="sidebar-nav-item {% if tab=='games' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/game.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Games</span>
+            </a>
+            <a href="/admin?tab=teams" class="sidebar-nav-item {% if tab=='teams' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/teams.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Teams</span>
+            </a>
+            <a href="/admin?tab=players" class="sidebar-nav-item {% if tab=='players' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/player.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Players</span>
+            </a>
+            <a href="/admin?tab=tournaments" class="sidebar-nav-item {% if tab=='tournaments' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/Tour.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Tournaments</span>
+            </a>
+            <a href="/admin?tab=scores" class="sidebar-nav-item {% if tab=='scores' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/score-board.png" alt=""
+                        style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Scores</span>
+            </a>
+            <a href="/admin?tab=characters" class="sidebar-nav-item {% if tab=='characters' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/character.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Characters</span>
+            </a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label">System</div>
+        <div class="sidebar-nav" style="flex:0;">
+            <a href="/" class="sidebar-nav-item">
+                <span class="nav-icon">
+                    <img src="/static/images/home.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Back to Site</span>
+            </a>
+            <a href="/logout" class="sidebar-nav-item logout-item">
+                <span class="nav-icon">
+                    <img src="/static/images/log-out.png" alt="" style="width:20px; height:20px; object-fit:contain;">
+                </span>
+                <span>Logout</span>
+            </a>
+        </div>
+        <div class="sidebar-bottom">
+            <button class="sidebar-close-btn" onclick="closeSidebar()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                Close Panel
+            </button>
+        </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <button class="admin-mobile-toggle" id="mobileToggle" onclick="openSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+        </svg>
+    </button>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <main class="admin-main-content">
+
+        <div class="admin-page-header">
+            <div>
+                <h1>
+                    {% if tab == 'dashboard' %} Dashboard
+                    {% elif tab == 'users' %} Users
+                    {% elif tab == 'games' %} Games
+                    {% elif tab == 'teams' %} Teams
+                    {% elif tab == 'players' %} Players
+                    {% elif tab == 'tournaments' %} Tournaments
+                    {% elif tab == 'scores' %} Scores
+                    {% elif tab == 'characters' %} Characters
+                    {% else %}Admin Panel{% endif %}
+                </h1>
+                <div class="breadcrumb">Admin / {{ tab | capitalize }}</div>
+            </div>
+        </div>
+
+        {% set all_roles =
+        ['Top','Jungle','Mid','Bot','Support','IGL','Rifler','AWPer','Entry','Lurker','ADL','Attacker','COACH','DSL','Bomber','Rusher','Manager','Substitute','EXP
+        Lane','Gold Lane','Initiator','Duelist','Flex','Controller','Sentinel','Analysis'] %}
+
+        <!-- DASHBOARD -->
+        {% if tab == "dashboard" %}
+        <div class="analytics-grid">
+            <!-- Users -->
+            <div class="analytics-card" style="padding-bottom: 0;">
+                <div class="analytics-card-header">
+                    <div>
+                        <div class="analytics-card-title">Total Users</div>
+                        <div class="analytics-card-value"
+                            style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+                            {{ data.users }}
+                            <div class="trend-badge positive">
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                                    stroke-width="3">
+                                    <path d="M23 6l-9.5 9.5-5-5L1 18" />
+                                    <path d="M17 6h6v6" />
+                                </svg>
+                                15%
+                            </div>
+                        </div>
+                        <div class="analytics-card-sub">Active past 30 days</div>
+                    </div>
+                    <div class="analytics-card-icon purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="area-chart-container">
+                    <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="userGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#a21cff" stop-opacity="0.35" />
+                                <stop offset="100%" stop-color="#a21cff" stop-opacity="0" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Area -->
+                        <path
+                            d="M0,60 L0,40 C20,35 30,50 50,45 C70,40 80,20 100,25 C120,30 130,45 150,35 C170,25 180,15 200,5 L200,60 Z"
+                            fill="url(#userGradient)" />
+                        <!-- Line -->
+                        <path
+                            d="M0,40 C20,35 30,50 50,45 C70,40 80,20 100,25 C120,30 130,45 150,35 C170,25 180,15 200,5"
+                            fill="none" stroke="#a21cff" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <!-- End Dot -->
+                        <circle cx="200" cy="5" r="3" fill="#fff" stroke="#a21cff" stroke-width="2" />
+                    </svg>
+                </div>
+            </div>
+            <!-- Games -->
+            <div class="analytics-card">
+                <div class="analytics-card-header">
+                    <div>
+                        <div class="analytics-card-title">Supported Games</div>
+                        <div class="analytics-card-sub" style="margin-top:4px;">{{ data.games_list|length }} Titles in
+                            system</div>
+                    </div>
+                    <div class="analytics-card-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="6" width="20" height="12" rx="2" />
+                            <line x1="6" y1="12" x2="10" y2="12" />
+                            <line x1="8" y1="10" x2="8" y2="14" />
+                            <circle cx="15" cy="12" r="1" />
+                            <circle cx="18" cy="10" r="1" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="games-mini-grid">
+                    {% for game in data.games_list[:6] %}
+                    <div class="game-mini-chip" title="{{ game.game_name }}">
+                        {{ game.game_name }}
+                    </div>
+                    {% endfor %}
+                    {% if data.games_list|length > 6 %}
+                    <div class="game-mini-chip more">+{{ (data.games_list|length) - 6 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Teams -->
+            <div class="analytics-card">
+                <div class="analytics-card-header">
+                    <div>
+                        <div class="analytics-card-title">Teams</div>
+                        <div class="analytics-card-value" style="margin-top:8px;">{{ data.teams }}</div>
+                        <div class="analytics-card-sub">Active organizations</div>
+                    </div>
+                    <div class="analytics-card-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-labels"><span>Teams</span><span>{{ data.teams }} total</span></div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="prizeProgress" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Players & Tournaments -->
+            <div class="analytics-card">
+                <div class="analytics-card-header">
+                    <div>
+                        <div class="analytics-card-title">Players &amp; Tournaments</div>
+                        <div class="analytics-card-sub" style="margin-top:8px;"><span class="status-dot green"></span>
+                            <span style="color:#1db954;font-weight:600;">System Active</span>
+                        </div>
+                    </div>
+                    <div class="analytics-card-icon amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                            <path d="M4 22h16" />
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="broadcast-metrics">
+                    <div class="broadcast-metric">
+                        <div class="broadcast-metric-label">Players</div>
+                        <div class="broadcast-metric-value">{{ data.players }}</div>
+                        <div class="broadcast-metric-status"><span class="status-dot green"></span><span
+                                class="status-text good">Active</span></div>
+                    </div>
+                    <div class="broadcast-metric">
+                        <div class="broadcast-metric-label">Tournaments</div>
+                        <div class="broadcast-metric-value">{{ data.tournaments }}</div>
+                        <div class="broadcast-metric-status"><span class="status-dot green"></span><span
+                                class="status-text good">Running</span></div>
+                    </div>
+                    <div class="broadcast-metric">
+                        <div class="broadcast-metric-label">Matches</div>
+                        <div class="broadcast-metric-value">{{ data.matches_list|length if data.matches_list else 0 }}
+                        </div>
+                        <div class="broadcast-metric-status"><span class="status-dot green"></span><span
+                                class="status-text good">Recorded</span></div>
+                    </div>
+                    <div class="broadcast-metric">
+                        <div class="broadcast-metric-label">Games</div>
+                        <div class="broadcast-metric-value">{{ data.games }}</div>
+                        <div class="broadcast-metric-status"><span class="status-dot green"></span><span
+                                class="status-text good">Available</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- USERS -->
+        {% if tab == "users" %}
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>All Users</h2>
+                    <span class="record-count">{{ data.users_list | length }} records</span>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Users..."
+                    onkeyup="filterTable(this, 'usersTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;" class="sortable" onclick="sortTable('usersTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('usersTable', 1)">Username</th>
+                            <th class="sortable" onclick="sortTable('usersTable', 2)">Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in data.users_list %}
+                        <tr>
+                            <td class="id-col">{{ u.user_id }}</td>
+                            <td style="font-weight:500;">{{ u.username }}</td>
+                            <td><span class="badge {{ 'admin' if u.role == 'admin' else '' }}">{{ u.role }}</span></td>
+                            <td>
+                                <div class="action-group">
+                                    <form method="POST" action="/admin/delete_user/{{ u.user_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบ user นี้?')"><button
+                                            type="submit" class="btn-delete">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- GAMES -->
+        {% if tab == "games" %}
+        <!-- Add Game Modal -->
+        <div id="addGameModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addGameModal')">&times;</span>
+                <h2>Add Game</h2>
+                <form method="POST" action="/admin/add_game" class="add-form" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Game Name *</label>
+                        <input name="name" placeholder="Game Name" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Genre</label>
+                        <select name="genre">
+                            <option value="">-- Genre --</option>
+                            <option value="MOBA"> MOBA</option>
+                            <option value="FPS"> FPS</option>
+                            <option value="Battle Royale"> Battle Royale</option>
+                            <option value="RTS"> RTS</option>
+                            <option value="Sports"> Sports</option>
+                            <option value="Fighting"> Fighting</option>
+                            <option value="Action RPG"> Action RPG</option>
+                            <option value="Other"> Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>Description</label>
+                        <input name="desc" placeholder="Description">
+                    </div>
+                    <div class="form-row">
+                        <label>Video URL</label>
+                        <input name="video_url" placeholder="YouTube URL (optional)">
+                    </div>
+                    <div class="form-row">
+                        <label>Game Logo</label>
+                        <input type="file" name="logo" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Game</button>
+                </form>
+            </div>
+        </div> <!-- Close addGameModal -->
+
+        <!-- Edit Game Modal -->
+        <div id="editGameModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('editGameModal')">&times;</span>
+                <h2>Edit Game</h2>
+                <form id="editGameForm" method="POST" action="" class="add-form" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Game Name *</label>
+                        <input name="name" id="eg_name" placeholder="Game Name" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Genre</label>
+                        <select name="genre" id="eg_genre">
+                            <option value="">-- Genre --</option>
+                            <option value="MOBA"> MOBA</option>
+                            <option value="FPS"> FPS</option>
+                            <option value="Battle Royale"> Battle Royale</option>
+                            <option value="RTS"> RTS</option>
+                            <option value="Sports"> Sports</option>
+                            <option value="Fighting"> Fighting</option>
+                            <option value="Other"> Other</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>Description</label>
+                        <input name="desc" id="eg_desc" placeholder="Description">
+                    </div>
+                    <div class="form-row">
+                        <label>Video URL</label>
+                        <input name="video_url" id="eg_video_url" placeholder="Video URL">
+                    </div>
+                    <div class="form-row">
+                        <label>New Logo</label>
+                        <input type="file" name="logo" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-save" style="margin-top:10px;">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Games</h2>
+                    <span class="record-count">{{ data.games_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addGameModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+
+                        Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Games..."
+                    onkeyup="filterTable(this, 'gamesTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="gamesTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('gamesTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('gamesTable', 1)">Name</th>
+                            <th class="sortable" onclick="sortTable('gamesTable', 2)">Genre</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in data.games_list %}
+                        <tr>
+                            <td class="id-col">{{ g.game_id }}</td>
+                            <td style="font-weight:500;">{{ g.game_name }}</td>
+                            <td>{% if g.genre %}<span class="badge">{{ g.genre }}</span>{% else %}<span
+                                    style="color:rgba(255,255,255,0.2);">—</span>{% endif %}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="btn-edit" 
+                                        data-id="{{ g.game_id }}" 
+                                        data-name="{{ g.game_name }}" 
+                                        data-genre="{{ g.genre or '' }}" 
+                                        data-desc="{{ g.description or '' }}"
+                                        data-video-url="{{ g.video_url or '' }}"
+                                        onclick="openEditGame(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_game/{{ g.game_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบเกมนี้?')"><button
+                                            type="submit" class="btn-delete">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- TEAMS -->
+        {% if tab == "teams" %}
+        <!-- Add Team Modal -->
+        <div id="addTeamModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addTeamModal')">&times;</span>
+                <h2>Add Team</h2>
+                <form method="POST" action="/admin/add_team" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Team Name *</label>
+                        <input name="name" placeholder="e.g. Team Liquid" required>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Short Name</label>
+                            <input name="short_name" placeholder="e.g. TL" maxlength="20">
+                        </div>
+                        <div>
+                            <label>Founded Year</label>
+                            <input name="founded_year" type="number" placeholder="e.g. 2015" min="1900" max="2100">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Tournaments</label>
+                        <div class="tournament-checklist">
+                            {% for t in data.tournaments_list %}
+                            <label class="tournament-check-item">
+                                <input type="checkbox" name="tournament_id" value="{{ t.tournament_id }}">
+                                <span>{{ t.name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Description</label>
+                        <input name="description" placeholder="Team description (optional)">
+                    </div>
+                    <div class="form-row">
+                        <label>Achievements</label>
+                        <textarea name="achievements" rows="2" placeholder="e.g. VCT 2023 Champion..."
+                            style="resize:vertical;"></textarea>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Instagram URL</label>
+                            <input name="instagram" placeholder="https://instagram.com/...">
+                        </div>
+                        <div>
+                            <label>YouTube URL</label>
+                            <input name="youtube" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Brand Color</label>
+                        <input type="color" name="brand_color" value="#000066">
+                    </div>
+                    <div class="form-row">
+                        <label>Logo</label>
+                        <input type="file" name="logo" accept="image/*">
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+                        <label style="grid-column: span 6;">Radar Chart Stats (0-100)</label>
+                        <input type="number" name="stat1" placeholder="Stat 1" min="0" max="100" value="0">
+                        <input type="number" name="stat2" placeholder="Stat 2" min="0" max="100" value="0">
+                        <input type="number" name="stat3" placeholder="Stat 3" min="0" max="100" value="0">
+                        <input type="number" name="stat4" placeholder="Stat 4" min="0" max="100" value="0">
+                        <input type="number" name="stat5" placeholder="Stat 5" min="0" max="100" value="0">
+                        <input type="number" name="stat6" placeholder="Stat 6" min="0" max="100" value="0">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Team</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Teams</h2>
+                    <span class="record-count">{{ data.teams_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addTeamModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+
+                        Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Teams..."
+                    onkeyup="filterTable(this, 'teamsTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="teamsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('teamsTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('teamsTable', 1)">Name</th>
+                            <th class="sortable" onclick="sortTable('teamsTable', 2)">Short</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in data.teams_list %}
+                        <tr>
+                            <td class="id-col">{{ t.team_id }}</td>
+                            <td style="font-weight:500;">{{ t.team_name }}</td>
+                            <td>{% if t.short_name %}<span class="badge">{{ t.short_name }}</span>{% else %}<span
+                                    style="color:rgba(255,255,255,0.2);">—</span>{% endif %}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="btn-edit" data-id="{{ t.team_id }}" data-name="{{ t.team_name }}"
+                                        data-short="{{ t.short_name or '' }}" data-year="{{ t.founded_year or '' }}"
+                                        data-desc="{{ t.description or '' }}"
+                                        data-tourneys="{{ t.tournament_ids or '' }}"
+                                        data-color="{{ t.brand_color or '#000066' }}" data-ig="{{ t.instagram or '' }}"
+                                        data-yt="{{ t.youtube or '' }}" data-achievements="{{ t.achievements or '' }}"
+                                        data-stat1="{{ t.stat1 or 0 }}" data-stat2="{{ t.stat2 or 0 }}"
+                                        data-stat3="{{ t.stat3 or 0 }}" data-stat4="{{ t.stat4 or 0 }}"
+                                        data-stat5="{{ t.stat5 or 0 }}" data-stat6="{{ t.stat6 or 0 }}"
+                                        onclick="openEditTeam(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_team/{{ t.team_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบทีมนี้?')"><button
+                                            type="submit" class="btn-delete">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PLAYERS -->
+        {% if tab == "players" %}
+        <!-- Add Player Modal -->
+        <div id="addPlayerModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addPlayerModal')">&times;</span>
+                <h2>Add Player</h2>
+                <form method="POST" action="/admin/add_player" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Nickname *</label>
+                        <input name="nickname" placeholder="e.g. s1mple" required>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Role</label>
+                            <select name="role">
+                                <option value="">-- Role --</option>
+                                {% for r in all_roles %}<option>{{ r }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label>Nationality</label>
+                            <input name="nationality" placeholder="e.g. TH" maxlength="10" value="TH">
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Team</label>
+                            <select name="team_id">
+                                <option value="">-- Team --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label>Game</label>
+                            <select name="game_id">
+                                <option value="">-- Game --</option>
+                                {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Instagram URL</label>
+                            <input name="instagram" placeholder="https://instagram.com/...">
+                        </div>
+                        <div>
+                            <label>YouTube URL</label>
+                            <input name="youtube" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Cover Image</label>
+                        <input type="file" name="cover_image" accept="image/*">
+                    </div>
+                    <div class="form-row">
+                        <label>Bio</label>
+                        <input name="bio" placeholder="Player bio (optional)">
+                    </div>
+                    <div class="form-row">
+                        <label>Achievements</label>
+                        <input name="achievements" placeholder="e.g. VCT 2023 Pacific MVP">
+                    </div>
+                    <div class="form-row">
+                        <label>Photo</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Equipment</div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div><label>Mouse</label><input name="mouse" placeholder="e.g. Logitech G Pro X Superlight">
+                        </div>
+                        <div><label>Mouse Image</label><input type="file" name="mouse_img" accept="image/*"></div>
+                        <div><label>Keyboard</label><input name="keyboard" placeholder="e.g. Wooting 60HE"></div>
+                        <div><label>Keyboard Image</label><input type="file" name="keyboard_img" accept="image/*"></div>
+                        <div><label>Headset</label><input name="headset" placeholder="e.g. HyperX Cloud II"></div>
+                        <div><label>Headset Image</label><input type="file" name="headset_img" accept="image/*"></div>
+                        <div><label>Mousepad</label><input name="mousepad" placeholder="e.g. Artisan Zero"></div>
+                        <div><label>Mousepad Image</label><input type="file" name="mousepad_img" accept="image/*"></div>
+                        <div><label>Monitor</label><input name="monitor" placeholder="e.g. Zowie XL2566K"></div>
+                        <div><label>Monitor Image</label><input type="file" name="monitor_img" accept="image/*"></div>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+                        <label style="grid-column: span 6;">Radar Chart Stats (0-100)</label>
+                        <input type="number" name="stat1" placeholder="Stat 1" min="0" max="100" value="0">
+                        <input type="number" name="stat2" placeholder="Stat 2" min="0" max="100" value="0">
+                        <input type="number" name="stat3" placeholder="Stat 3" min="0" max="100" value="0">
+                        <input type="number" name="stat4" placeholder="Stat 4" min="0" max="100" value="0">
+                        <input type="number" name="stat5" placeholder="Stat 5" min="0" max="100" value="0">
+                        <input type="number" name="stat6" placeholder="Stat 6" min="0" max="100" value="0">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Player</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Players</h2>
+                    <span class="record-count">{{ data.players_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addPlayerModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+
+                        Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Players..."
+                    onkeyup="filterTable(this, 'playersTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="playersTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('playersTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('playersTable', 1)">Nickname</th>
+                            <th class="sortable" onclick="sortTable('playersTable', 2)">Role</th>
+                            <th class="sortable" onclick="sortTable('playersTable', 3)">Team</th>
+                            <th class="sortable" onclick="sortTable('playersTable', 4)">Game</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in data.players_list %}
+                        <tr>
+                            <td class="id-col">{{ p.player_id }}</td>
+                            <td style="font-weight:500;">{{ p.nickname }}</td>
+                            <td>{% if p.role %}<span class="badge role">{{ p.role }}</span>{% else %}<span
+                                    style="color:rgba(255,255,255,0.2);">—</span>{% endif %}</td>
+                            <td>{{ p.team_name or '—' }}</td>
+                            <td>{{ p.game_name or '—' }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="btn-primary" data-id="{{ p.player_id }}" data-name="{{ p.nickname }}"
+                                        onclick="openManagePlayerChars(this)">Chars</button>
+                                    <button class="btn-edit" data-id="{{ p.player_id }}" data-nick="{{ p.nickname }}"
+                                        data-role="{{ p.role or '' }}" data-team="{{ p.team_id or '' }}"
+                                        data-game="{{ p.game_id or '' }}" data-bio="{{ p.bio or '' }}"
+                                        data-ig="{{ p.instagram or '' }}" data-yt="{{ p.youtube or '' }}"
+                                        data-cover="{{ p.cover_image or '' }}" data-nat="{{ p.nationality or 'TH' }}"
+                                        data-achievements="{{ p.achievements or '' }}" data-stat1="{{ p.stat1 or 0 }}"
+                                        data-stat2="{{ p.stat2 or 0 }}" data-stat3="{{ p.stat3 or 0 }}"
+                                        data-stat4="{{ p.stat4 or 0 }}" data-stat5="{{ p.stat5 or 0 }}"
+                                        data-stat6="{{ p.stat6 or 0 }}" data-mouse="{{ p.mouse or '' }}"
+                                        data-keyboard="{{ p.keyboard or '' }}" data-headset="{{ p.headset or '' }}"
+                                        data-mousepad="{{ p.mousepad or '' }}" data-monitor="{{ p.monitor or '' }}"
+                                        onclick="openEditPlayer(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_player/{{ p.player_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบผู้เล่นนี้?')"><button
+                                            type="submit" class="btn-delete">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- TOURNAMENTS -->
+        <!-- TOURNAMENTS -->
+        {% if tab == "tournaments" %}
+        <!-- Add Tournament Modal -->
+        <div id="addTournamentModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addTournamentModal')">&times;</span>
+                <h2>Add Tournament</h2>
+                <form method="POST" action="/admin/add_tournament" class="add-form"
+                    style="display:flex; flex-direction:column; gap:12px;" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <label>Tournament Name *</label>
+                        <input name="name" placeholder="Tournament Name" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Game *</label>
+                        <select name="game_id" required>
+                            <option value="">-- Game --</option>
+                            {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Location</label>
+                            <input name="location" placeholder="Location">
+                        </div>
+                        <div>
+                            <label>Date</label>
+                            <input name="date" type="date">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Background Image</label>
+                        <input type="file" name="background_image" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Tournament</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Tournament Modal -->
+        <div id="editTournamentModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('editTournamentModal')">&times;</span>
+                <h2>Edit Tournament</h2>
+                <form id="editTournamentForm" method="POST" action="" class="add-form" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <input type="hidden" name="tournament_id" id="et_t_id">
+                    <div class="form-row">
+                        <label>Tournament Name *</label>
+                        <input name="name" id="et_t_name" placeholder="Tournament Name" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Game *</label>
+                        <select name="game_id" id="et_t_game" required>
+                            <option value="">-- Game --</option>
+                            {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label>Location</label>
+                            <input name="location" id="et_t_location" placeholder="Location">
+                        </div>
+                        <div>
+                            <label>Date</label>
+                            <input name="date" id="et_t_date" type="date">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Background Image (leave blank to keep current)</label>
+                        <input type="file" name="background_image" accept="image/*">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-save">Save Changes</button>
+                        <button type="button" class="btn-cancel"
+                            onclick="closeModal('editTournamentModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Tournaments</h2>
+                    <span class="record-count">{{ data.tournaments_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addTournamentModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+ Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Tournaments..."
+                    onkeyup="filterTable(this, 'tournamentsTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="tournamentsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('tournamentsTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('tournamentsTable', 1)">Name</th>
+                            <th class="sortable" onclick="sortTable('tournamentsTable', 2)">Game</th>
+                            <th class="sortable" onclick="sortTable('tournamentsTable', 3)">Location</th>
+                            <th class="sortable" onclick="sortTable('tournamentsTable', 4)">Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in data.tournaments_list %}
+                        <tr>
+                            <td class="id-col">{{ t.tournament_id }}</td>
+                            <td style="font-weight:500;">{{ t.name }}</td>
+                            <td><span class="badge">{{ t.game_name }}</span></td>
+                            <td>{{ t.location or '—' }}</td>
+                            <td style="font-size:12.5px;color:rgba(255,255,255,0.5);">{{ t.date or '—' }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="btn-edit" data-id="{{ t.tournament_id }}" data-name="{{ t.name }}"
+                                        data-game="{{ t.game_id or '' }}" data-location="{{ t.location or '' }}"
+                                        data-date="{{ t.date or '' }}" onclick="openEditTournament(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_tournament/{{ t.tournament_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบ tournament นี้?')">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ADD STANDING MODAL -->
+        <div id="addStandingModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addStandingModal')">&times;</span>
+                <h2>Add Standing</h2>
+                <form method="POST" action="" id="addStandingForm" class="add-form"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <input type="hidden" name="from_admin" value="1">
+                    <div class="form-row">
+                        <label>Tournament *</label>
+                        <select id="standing_tournament" name="tournament_id" required onchange="updateStandingAction()">
+                            <option value="">-- Select Tournament --</option>
+                            {% for t in data.tournaments_list %}
+                            <option value="{{ t.tournament_id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 2fr; gap:12px;">
+                        <div>
+                            <label>Rank *</label>
+                            <select name="placement" required>
+                                <option value="">--</option>
+                                {% for i in range(1, 17) %}
+                                <option value="{{ i }}">#{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label>Team *</label>
+                            <select name="team_id" required>
+                                <option value="">-- Select Team --</option>
+                                {% for t in data.teams_list %}
+                                <option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Prize</label>
+                        <input name="prize" placeholder="e.g. $50,000">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Standing</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STANDINGS SECTION -->
+        <div class="section-card" style="margin-top:24px;">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Standings</h2>
+                    <span class="record-count">{{ data.standings_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addStandingModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+ Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Standings..."
+                    onkeyup="filterTable(this, 'standingsTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                {% if data.standings_list %}
+                <table class="data-table" id="standingsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('standingsTable', 0)" style="width:50px;">#</th>
+                            <th class="sortable" onclick="sortTable('standingsTable', 1)">Tournament</th>
+                            <th class="sortable" onclick="sortTable('standingsTable', 2)" style="width:90px;">Rank</th>
+                            <th class="sortable" onclick="sortTable('standingsTable', 3)">Team</th>
+                            <th class="sortable" onclick="sortTable('standingsTable', 4)">Prize</th>
+                            <th style="width:80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in data.standings_list %}
+                        <tr>
+                            <td class="id-col">{{ s.standing_id }}</td>
+                            <td style="font-weight:500;">{{ s.tournament_name }}</td>
+                            <td>
+                                <span class="badge standing-rank standing-rank-{{ s.placement }}">
+                                    {% if s.placement == 1 %}🥇 1st
+                                    {% elif s.placement == 2 %}🥈 2nd
+                                    {% elif s.placement == 3 %}🥉 3rd
+                                    {% else %}#{{ s.placement }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td style="font-weight:500;">{{ s.team_name }}</td>
+                            <td style="font-size:12.5px;color:rgba(255,255,255,0.5);">{{ s.prize or '—' }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <form method="POST" action="/tournament/{{ s.tournament_id }}/standing/{{ s.standing_id }}/delete"
+                                        style="display:inline;" onsubmit="return confirm('ลบอันดับนี้?')">
+                                        <input type="hidden" name="from_admin" value="1">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align:center; padding:40px 20px; color:rgba(255,255,255,0.25); font-size:13px;">
+                    No standings yet — click <strong>+ Add New</strong> to get started
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <script>
+        function updateStandingAction() {
+            var tid = document.getElementById('standing_tournament').value;
+            var form = document.getElementById('addStandingForm');
+            if (tid) {
+                form.action = '/tournament/' + tid + '/standing';
+            } else {
+                form.action = '';
+            }
+        }
+        </script>
+        {% endif %}
+
+        <!-- SCORES -->
+        {% if tab == "scores" %}
+
+        <!-- ADD MATCH FORM -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <h2> Add Match</h2>
+            </div>
+            <div class="section-card-body" style="padding:24px;">
+                <form method="POST" action="/admin/add_match" enctype="multipart/form-data"
+                    style="display:flex;flex-direction:column;gap:16px;">
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                        <label
+                            style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">
+                            Tournament</label>
+                        <select name="tournament_id" required
+                            style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;width:100%;outline:none;">
+                            <option value="">-- Select Tournament --</option>
+                            {% for t in data.tournaments_list %}<option value="{{ t.tournament_id }}">{{ t.name }}
+                            </option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;">
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">Team
+                                1</label>
+                            <select name="team1_id" required
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;">
+                                <option value="">-- Select Team --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                        <div
+                            style="display:flex;align-items:center;justify-content:center;width:44px;height:40px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:12px;font-weight:800;color:rgba(255,255,255,0.35);letter-spacing:0.05em;">
+                            VS</div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">Team
+                                2</label>
+                            <select name="team2_id" required
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;">
+                                <option value="">-- Select Team --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 2fr 2fr;gap:12px;">
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">
+                                Date</label>
+                            <input name="match_date" type="date"
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;color-scheme:dark;">
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">
+                                Time</label>
+                            <input name="match_time" type="time"
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;color-scheme:dark;">
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">
+                                Highlight GIF / Image URL</label>
+                            <input type="text" name="highlight_gif" placeholder="https://..."
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;">
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label
+                                style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.4);text-transform:uppercase;">
+                                Stream URL (Live)</label>
+                            <input type="url" name="stream_url" placeholder="https://youtube.com/..."
+                                style="background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;">
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-add"
+                            style="padding:11px 28px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:0.04em;">+
+                            Add Match</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MATCHES LIST -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex;align-items:center;gap:16px;">
+                    <h2> All Matches</h2>
+                    <span class="record-count">{{ data.matches_list | length }} matches</span>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search matches..."
+                    onkeyup="filterTable(this, 'matchesTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="matchesTable" style="table-layout:fixed;width:100%;">
+                    <colgroup>
+                        <col style="width:48px;">
+                        <col style="width:160px;">
+                        <col style="width:100px;">
+                        <col style="width:70px;">
+                        <col>
+                        <col style="width:180px;">
+                        <col style="width:80px;">
+                        <col style="width:130px;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('matchesTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('matchesTable', 1)">Tournament</th>
+                            <th class="sortable" onclick="sortTable('matchesTable', 2)">Date</th>
+                            <th class="sortable" onclick="sortTable('matchesTable', 3)">Time</th>
+                            <th style="text-align:center;">Match</th>
+                            <th style="text-align:center;">Score</th>
+                            <th style="text-align:center;">Highlight</th>
+                            <th style="text-align:center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in data.matches_list %}
+                        <tr id="row-{{ m.match_id }}" style="height:52px;">
+                            <td class="id-col">{{ m.match_id }}</td>
+                            <td><span class="badge"
+                                    style="font-size:11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;">{{
+                                    m.tournament_name or '—' }}</span></td>
+                            <td style="font-size:12.5px;color:rgba(255,255,255,0.7);">{{ m.match_date or '—' }}</td>
+                            <td style="font-size:12.5px;color:rgba(255,255,255,0.4);">
+                                {% if m.match_time %}{{ m.match_time.strftime('%H:%M') }}{% else %}—{% endif %}
+                            </td>
+                            <td style="text-align:center;white-space:nowrap;">
+                                <span style="font-weight:600;color:#fff;">{{ m.team1_name }}</span>
+                                <span
+                                    style="color:rgba(255,255,255,0.2);margin:0 10px;font-size:10px;font-weight:700;letter-spacing:0.05em;">VS</span>
+                                <span style="font-weight:600;color:#fff;">{{ m.team2_name }}</span>
+                            </td>
+                            <td style="text-align:center;white-space:nowrap;">
+                                <div
+                                    style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:4px 8px;">
+                                    <input type="number" class="score-input" id="s1-{{ m.match_id }}"
+                                        value="{{ m.team1_score if m.team1_score is not none else '' }}" placeholder="—"
+                                        min="0"
+                                        style="width:36px;text-align:center;background:transparent;border:none;color:#fff;font-size:14px;font-weight:700;outline:none;padding:0;">
+                                    <span style="color:rgba(255,255,255,0.25);font-weight:700;font-size:14px;">:</span>
+                                    <input type="number" class="score-input" id="s2-{{ m.match_id }}"
+                                        value="{{ m.team2_score if m.team2_score is not none else '' }}" placeholder="—"
+                                        min="0"
+                                        style="width:36px;text-align:center;background:transparent;border:none;color:#fff;font-size:14px;font-weight:700;outline:none;padding:0;">
+                                    <button class="save-btn" data-id="{{ m.match_id }}" onclick="saveScore(this)"
+                                        style="padding:3px 10px;font-size:11px;border-radius:5px;margin-left:2px;">Save</button>
+                                    <span class="saved-badge" id="badge-{{ m.match_id }}">✓</span>
+                                </div>
+                            </td>
+                            <td style="text-align:center;">
+                                {% if m.highlight_gif %}
+                                <a href="{{ m.highlight_gif }}" target="_blank"
+                                    style="display:inline-flex;align-items:center;gap:4px;color:#4ade80;font-size:12px;text-decoration:none;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:5px;padding:3px 8px;">
+                                    View
+                                </a>
+                                {% else %}
+                                <span style="color:rgba(255,255,255,0.15);font-size:12px;">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:center;">
+                                <div class="action-group" style="justify-content:center;">
+                                    <button class="btn-edit" data-id="{{ m.match_id }}"
+                                        data-tournament="{{ m.tournament_id or '' }}"
+                                        data-team1="{{ m.team1_id or '' }}" data-team2="{{ m.team2_id or '' }}"
+                                        data-date="{{ m.match_date or '' }}"
+                                        data-time="{{ m.match_time.strftime('%H:%M') if m.match_time else '' }}"
+                                        data-highlight="{{ m.highlight_gif or '' }}"
+                                        data-stream="{{ m.stream_url or '' }}"
+                                        onclick="openEditMatch(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_match/{{ m.match_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบ match นี้?')"><button
+                                            type="submit" class="btn-delete">Delete</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" style="text-align:center;color:rgba(255,255,255,0.2);padding:32px;">No
+                                matches found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EDIT MATCH MODAL -->
+        <div class="admin-modal" id="editMatchModal">
+            <div class="modal" style="max-width:560px;">
+                <div class="modal-header">
+                    <h3> Edit Match</h3>
+                    <button class="modal-close" onclick="closeModal('editMatchModal')">×</button>
+                </div>
+                <form method="POST" id="editMatchForm" style="display:flex;flex-direction:column;gap:0;">
+                    <!-- Tournament -->
+                    <div class="form-row">
+                        <label>Tournament</label>
+                        <select name="tournament_id" id="em_tournament">
+                            <option value="">-- Tournament --</option>
+                            {% for t in data.tournaments_list %}<option value="{{ t.tournament_id }}">{{ t.name }}
+                            </option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <!-- Teams -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Team 1</label>
+                            <select name="team1_id" id="em_team1">
+                                <option value="">-- Team 1 --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Team 2</label>
+                            <select name="team2_id" id="em_team2">
+                                <option value="">-- Team 2 --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Date & Time -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Date</label>
+                            <input type="date" name="match_date" id="em_date" style="color-scheme:dark;">
+                        </div>
+                        <div class="form-row">
+                            <label>Time</label>
+                            <input type="time" name="match_time" id="em_time" style="color-scheme:dark;">
+                        </div>
+                    </div>
+                    <!-- Scores -->
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Scores</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Team 1 Score</label>
+                            <input type="number" name="team1_score" id="em_score1" min="0" placeholder="0">
+                        </div>
+                        <div class="form-row">
+                            <label>Team 2 Score</label>
+                            <input type="number" name="team2_score" id="em_score2" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <!-- Highlight -->
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Links & Media</div>
+                    <div class="form-row">
+                        <label>Highlight GIF / Image URL</label>
+                        <input type="text" name="highlight_gif" id="em_highlight" placeholder="https://...">
+                    </div>
+                    <div class="form-row">
+                        <label>Stream URL (Live Video)</label>
+                        <input type="url" name="stream_url" id="em_stream" placeholder="https://youtube.com/...">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" onclick="closeModal('editMatchModal')" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save"> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% endif %}
+
+        <!-- CHARACTERS -->
+        {% if tab == "characters" %}
+
+        <script type="application/json" id="allSkillsData">
+        {{ data.character_skills_list|tojson|safe }}
+        </script>
+
+        <!-- Add Character Modal -->
+        <div id="addCharacterModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('addCharacterModal')">&times;</span>
+                <h2>Add Character</h2>
+                <form method="POST" action="/admin/add_character" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Character Name *</label>
+                        <input name="name" placeholder="e.g. Jett, Ahri, Sage" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Game *</label>
+                        <select name="game_id" required>
+                            <option value="">-- Game --</option>
+                            {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>Role</label>
+                        <input name="role" placeholder="e.g. Duelist, Support, Mage">
+                    </div>
+                    <div class="form-row">
+                        <label>General Description</label>
+                        <textarea name="skill" rows="2" placeholder="Describe character overall..."></textarea>
+                    </div>
+
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label">Character Skills</div>
+                    <div id="addCharSkillsContainer" style="display:flex; flex-direction:column; gap:16px;">
+                        <!-- Skill slots dynamically added here -->
+                    </div>
+                    <button type="button" class="btn-add" onclick="addNewCharSkillRow()"
+                        style="align-self:flex-start; margin-bottom: 10px;">+ Add Skill Slot</button>
+
+                    <div class="form-row">
+                        <label>Image</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                    <div class="form-row">
+                        <label>Video <span style="font-weight:400;color:rgba(255,255,255,0.3);">(optional — upload or
+                                URL)</span></label>
+                        <input type="file" name="video" accept="video/mp4,video/webm">
+                        <input type="text" name="video_url"
+                            placeholder="or paste video URL (YouTube embed, MP4 link, etc.)">
+                    </div>
+                    <button type="submit" class="btn-add" style="margin-top:10px;">+ Add Character</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Character Modal -->
+        <div id="editCharacterModal" class="admin-modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('editCharacterModal')">&times;</span>
+                <h2>Edit Character</h2>
+                <form method="POST" id="editCharacterForm" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-row">
+                        <label>Character Name *</label>
+                        <input name="name" id="ec_name" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Game *</label>
+                        <select name="game_id" id="ec_game" required>
+                            <option value="">-- Game --</option>
+                            {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>{%
+                            endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>Role</label>
+                        <input name="role" id="ec_role" placeholder="e.g. Duelist, Support, Mage">
+                    </div>
+                    <div class="form-row">
+                        <label>Skill / Abilities</label>
+                        <textarea name="skill" id="ec_skill" rows="3" style="resize:vertical;"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <label>Image (leave blank to keep current)</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                    <div class="form-row">
+                        <label>Video <span style="font-weight:400;color:rgba(255,255,255,0.3);">(leave blank to keep
+                                current)</span></label>
+                        <input type="file" name="video" accept="video/mp4,video/webm">
+                        <input type="text" name="video_url" id="ec_video_url"
+                            placeholder="or paste video URL (YouTube embed, MP4 link, etc.)">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-save">Save Changes</button>
+                        <button type="button" class="btn-cancel"
+                            onclick="closeModal('editCharacterModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Manage Skills Modal -->
+        <div id="manageSkillsModal" class="admin-modal">
+            <div class="modal-content" style="max-width:600px;">
+                <span class="modal-close" onclick="closeModal('manageSkillsModal')">&times;</span>
+                <h2 id="manageSkillsTitle">Manage Skills</h2>
+
+                <div class="modal-divider"></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <div class="modal-section-label" style="margin:0;">Existing Skills</div>
+                    <button type="button" class="btn-add" style="padding:5px 14px; font-size:12px;"
+                        onclick="saveAllSkills(this)">Save All</button>
+                </div>
+                <table class="data-table" style="margin-bottom:20px;">
+                    <thead>
+                        <tr>
+                            <th>Icon</th>
+                            <th>Key</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="skillsTableBody">
+                        <!-- Skills injected via JS -->
+                    </tbody>
+                </table>
+
+                <div class="modal-divider"></div>
+                <div class="modal-section-label">Add New Skills</div>
+                <form method="POST" action="/admin/add_character_skills_batch" enctype="multipart/form-data"
+                    style="display:flex; flex-direction:column; gap:12px;">
+                    <input type="hidden" name="character_id" id="ms_character_id">
+                    <div id="msNewSkillsContainer" style="display:flex; flex-direction:column; gap:16px;">
+                        <!-- Skill slots dynamically added here -->
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button type="button" class="btn-add" onclick="addMsSkillRow()"
+                            style="padding:7px 18px; font-size:13px;">+ Add Skill Slot</button>
+                        <button type="submit" class="btn-save" id="msSubmitSkillsBtn" style="padding:7px 18px; font-size:13px; display:none;">Save All New Skills</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-card-header">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <h2>Characters</h2>
+                    <span class="record-count">{{ data.characters_list | length }} records</span>
+                    <button class="btn-add" onclick="openModal('addCharacterModal')"
+                        style="padding: 4px 12px; font-size: 12px;">+ Add New</button>
+                </div>
+                <input type="text" class="search-bar" placeholder="🔍 Search Characters..."
+                    onkeyup="filterTable(this, 'charsTable')">
+            </div>
+            <div class="section-card-body" style="padding:0;">
+                <table class="data-table" id="charsTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortTable('charsTable', 0)">#</th>
+                            <th class="sortable" onclick="sortTable('charsTable', 1)">Name</th>
+                            <th class="sortable" onclick="sortTable('charsTable', 2)">Game</th>
+                            <th class="sortable" onclick="sortTable('charsTable', 3)">Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ch in data.characters_list %}
+                        <tr>
+                            <td class="id-col">{{ ch.character_id }}</td>
+                            <td style="font-weight:500;">{{ ch.name }}</td>
+                            <td><span class="badge">{{ ch.game_name or '—' }}</span></td>
+                            <td>{% if ch.role %}<span class="badge role">{{ ch.role }}</span>{% else %}<span
+                                    style="color:rgba(255,255,255,0.2);">—</span>{% endif %}</td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="btn-primary" data-id="{{ ch.character_id }}"
+                                        data-name="{{ ch.name }}" onclick="openManageSkills(this)">Skills</button>
+                                    <button class="btn-edit" data-id="{{ ch.character_id }}" data-name="{{ ch.name }}"
+                                        data-game="{{ ch.game_id or '' }}" data-role="{{ ch.role or '' }}"
+                                        data-skill="{{ ch.skill or '' }}" data-video-url="{{ ch.video_url or '' }}"
+                                        onclick="openEditCharacter(this)">Edit</button>
+                                    <form method="POST" action="/admin/delete_character/{{ ch.character_id }}"
+                                        style="display:inline;" onsubmit="return confirm('ยืนยันลบ character นี้?')">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if tab == "teams" %}
+        <!-- EDIT TEAM MODAL -->
+        <div class="admin-modal" id="editTeamModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3> Edit Team</h3>
+                    <button class="modal-close" onclick="closeModal('editTeamModal')">×</button>
+                </div>
+                <form method="POST" id="editTeamForm" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <label>Team Name *</label>
+                        <input name="name" id="et_name" required placeholder="e.g. Team Liquid">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Short Name</label>
+                            <input name="short_name" id="et_short" maxlength="20" placeholder="e.g. TL">
+                        </div>
+                        <div class="form-row">
+                            <label>Founded Year</label>
+                            <input name="founded_year" id="et_year" type="number" min="1900" max="2100"
+                                placeholder="e.g. 2015">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Tournaments</label>
+                        <div class="tournament-checklist" id="et_tournaments">
+                            {% for t in data.tournaments_list %}
+                            <label class="tournament-check-item">
+                                <input type="checkbox" name="tournament_id" value="{{ t.tournament_id }}"
+                                    class="et-tourney-cb">
+                                <span>{{ t.name }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Details</div>
+                    <div class="form-row">
+                        <label>Description</label>
+                        <textarea name="description" id="et_desc" rows="3" placeholder="Team description..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <label>Achievements</label>
+                        <textarea name="achievements" id="et_achievements" rows="2"
+                            placeholder="e.g. VCT 2023 Champion..."></textarea>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Social & Brand</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Instagram URL</label>
+                            <input name="instagram" id="et_ig" placeholder="https://instagram.com/...">
+                        </div>
+                        <div class="form-row">
+                            <label>YouTube URL</label>
+                            <input name="youtube" id="et_yt" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Brand Color</label>
+                        <input type="color" name="brand_color" id="et_color" value="#000066">
+                    </div>
+                    <div class="form-row">
+                        <label>Logo (leave blank to keep current)</label>
+                        <input type="file" name="logo" accept="image/*">
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+                        <label style="grid-column: span 6;">Radar Chart Stats (0-100)</label>
+                        <input type="number" name="stat1" id="et_stat1" placeholder="Stat 1" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat2" id="et_stat2" placeholder="Stat 2" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat3" id="et_stat3" placeholder="Stat 3" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat4" id="et_stat4" placeholder="Stat 4" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat5" id="et_stat5" placeholder="Stat 5" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat6" id="et_stat6" placeholder="Stat 6" min="0" max="100"
+                            value="0">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-save">Save Changes</button>
+                        <button type="button" class="btn-cancel" onclick="closeModal('editTeamModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if tab == "players" %}
+        <!-- EDIT PLAYER MODAL -->
+        <div class="admin-modal" id="editPlayerModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3> Edit Player</h3>
+                    <button class="modal-close" onclick="closeModal('editPlayerModal')">×</button>
+                </div>
+                <form method="POST" id="editPlayerForm" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <label>Nickname *</label>
+                        <input name="nickname" id="ep_nick" required placeholder="e.g. s1mple">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Role</label>
+                            <select name="role" id="ep_role">
+                                <option value="">-- Role --</option>
+                                {% for r in all_roles %}<option>{{ r }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Nationality</label>
+                            <input name="nationality" id="ep_nationality" maxlength="10" placeholder="e.g. TH">
+                        </div>
+                        <div class="form-row">
+                            <label>Team</label>
+                            <select name="team_id" id="ep_team">
+                                <option value="">-- Team --</option>
+                                {% for t in data.teams_list %}<option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Game</label>
+                            <select name="game_id" id="ep_game">
+                                <option value="">-- Game --</option>
+                                {% for g in data.games_list %}<option value="{{ g.game_id }}">{{ g.game_name }}</option>
+                                {%
+                                endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Social & Media</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;">
+                        <div class="form-row">
+                            <label>Instagram URL</label>
+                            <input name="instagram" id="ep_instagram" placeholder="https://instagram.com/...">
+                        </div>
+                        <div class="form-row">
+                            <label>YouTube URL</label>
+                            <input name="youtube" id="ep_youtube" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Cover Image</label>
+                        <input type="file" name="cover_image" id="ep_cover" accept="image/*">
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> About</div>
+                    <div class="form-row">
+                        <label>Bio</label>
+                        <textarea name="bio" id="ep_bio" rows="4" placeholder="Player bio..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <label>Achievements</label>
+                        <textarea name="achievements" id="ep_achievements" rows="3"
+                            placeholder="e.g. VCT 2023 Pacific MVP..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <label>Photo (leave blank to keep current)</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-section-label"> Equipment</div>
+                    <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div><label>Mouse</label><input name="mouse" id="ep_mouse"
+                                placeholder="e.g. Logitech G Pro X Superlight"></div>
+                        <div><label>Mouse Image</label><input type="file" name="mouse_img" accept="image/*"></div>
+                        <div><label>Keyboard</label><input name="keyboard" id="ep_keyboard"
+                                placeholder="e.g. Wooting 60HE">
+                        </div>
+                        <div><label>Keyboard Image</label><input type="file" name="keyboard_img" accept="image/*"></div>
+                        <div><label>Headset</label><input name="headset" id="ep_headset"
+                                placeholder="e.g. HyperX Cloud II">
+                        </div>
+                        <div><label>Headset Image</label><input type="file" name="headset_img" accept="image/*"></div>
+                        <div><label>Mousepad</label><input name="mousepad" id="ep_mousepad"
+                                placeholder="e.g. Artisan Zero">
+                        </div>
+                        <div><label>Mousepad Image</label><input type="file" name="mousepad_img" accept="image/*"></div>
+                        <div><label>Monitor</label><input name="monitor" id="ep_monitor"
+                                placeholder="e.g. Zowie XL2566K"></div>
+                        <div><label>Monitor Image</label><input type="file" name="monitor_img" accept="image/*"></div>
+                    </div>
+                    <div class="form-row" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+                        <label style="grid-column: span 6;">Radar Chart Stats (0-100)</label>
+                        <input type="number" name="stat1" id="ep_stat1" placeholder="Stat 1" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat2" id="ep_stat2" placeholder="Stat 2" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat3" id="ep_stat3" placeholder="Stat 3" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat4" id="ep_stat4" placeholder="Stat 4" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat5" id="ep_stat5" placeholder="Stat 5" min="0" max="100"
+                            value="0">
+                        <input type="number" name="stat6" id="ep_stat6" placeholder="Stat 6" min="0" max="100"
+                            value="0">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-save">Save Changes</button>
+                        <button type="button" class="btn-cancel" onclick="closeModal('editPlayerModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if tab == "players" %}
+        <!-- MANAGE PLAYER CHARACTERS MODAL -->
+        <div class="admin-modal" id="managePlayerCharsModal">
+            <div class="modal-content" style="max-width:600px;">
+                <span class="modal-close" onclick="closeModal('managePlayerCharsModal')">&times;</span>
+                <h2 id="mpcTitle">Manage Characters</h2>
+
+                <div class="modal-divider"></div>
+                <div class="modal-section-label">Current Characters</div>
+                <table class="data-table" style="margin-bottom:20px;">
+                    <thead>
+                        <tr>
+                            <th>Character</th>
+                            <th>Game</th>
+                            <th style="width:80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mpcExistingChars">
+                        <!-- Injected via JS -->
+                    </tbody>
+                </table>
+
+                <div class="modal-divider"></div>
+                <div class="modal-section-label">Add Character</div>
+                <form method="POST" action="/admin/add_player_character" id="mpcAddForm"
+                    style="display:flex; align-items:center; gap:12px;">
+                    <input type="hidden" name="player_id" id="mpc_player_id">
+                    <input type="hidden" name="character_id" id="mpc_char_value">
+                    <div style="flex:1; position:relative;">
+                        <div class="char-picker" id="mpcCharPicker">
+                            <div class="char-picker-selected" id="mpcPickerBtn" onclick="toggleCharPicker()">
+                                <span class="char-picker-placeholder" id="mpcPickerLabel">-- Select Character --</span>
+                            </div>
+                            <div class="char-picker-dropdown" id="mpcPickerDropdown">
+                                <input type="text" class="char-picker-search" id="mpcPickerSearch"
+                                    placeholder="Search character..." oninput="filterCharPicker()">
+                                <div class="char-picker-list" id="mpcPickerList">
+                                    {% for ch in data.characters_list %}
+                                    <div class="char-picker-item" data-id="{{ ch.character_id }}"
+                                        data-name="{{ ch.name }}" data-game="{{ ch.game_name or 'N/A' }}"
+                                        data-has-img="{{ '1' if ch.image else '' }}" onclick="selectCharPickerItem(this)">
+                                        <div class="char-picker-item-img">
+                                            {% if ch.image %}
+                                            <img src="/img/character/{{ ch.character_id }}" alt="">
+                                            {% else %}
+                                            <span>🎭</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="char-picker-item-info">
+                                            <div class="char-picker-item-name">{{ ch.name }}</div>
+                                            <div class="char-picker-item-game">{{ ch.game_name or 'N/A' }}</div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-add" style="padding:9px 20px;">+ Add</button>
+                </form>
+            </div>
+        </div>
+
+        <script type="application/json" id="playerCharsData">
+        {{ data.player_characters_list|tojson|safe }}
+        </script>
+
+        <script>
+            function openManagePlayerChars(btn) {
+                var playerId = btn.dataset.id;
+                var playerName = btn.dataset.name;
+                document.getElementById('mpcTitle').textContent = 'Manage Characters — ' + playerName;
+                document.getElementById('mpc_player_id').value = playerId;
+
+                var allPc = JSON.parse(document.getElementById('playerCharsData').textContent || '[]');
+                var myChars = allPc.filter(function (pc) { return String(pc.player_id) === String(playerId); });
+
+                var tbody = document.getElementById('mpcExistingChars');
+                tbody.innerHTML = '';
+                if (myChars.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:rgba(255,255,255,0.25);padding:16px;">No characters assigned</td></tr>';
+                } else {
+                    myChars.forEach(function (pc) {
+                        var tr = document.createElement('tr');
+                        tr.innerHTML = '<td style="font-weight:500;">' + pc.character_name + '</td>'
+                            + '<td><span class="badge">' + (pc.game_name || '—') + '</span></td>'
+                            + '<td><form method="POST" action="/admin/remove_player_character" style="display:inline;" onsubmit="return confirm(\'Remove this character?\');">'
+                            + '<input type="hidden" name="player_id" value="' + playerId + '">'
+                            + '<input type="hidden" name="character_id" value="' + pc.character_id + '">'
+                            + '<button type="submit" class="btn-delete">Remove</button></form></td>';
+                        tbody.appendChild(tr);
+                    });
+                }
+                openModal('managePlayerCharsModal');
+                // Reset picker when opening modal
+                resetCharPicker();
+            }
+
+            function toggleCharPicker() {
+                var dd = document.getElementById('mpcPickerDropdown');
+                var btn = document.getElementById('mpcPickerBtn');
+                var isOpen = dd.classList.contains('show');
+                if (isOpen) {
+                    dd.classList.remove('show');
+                    btn.classList.remove('open');
+                } else {
+                    dd.classList.add('show');
+                    btn.classList.add('open');
+                    var search = document.getElementById('mpcPickerSearch');
+                    search.value = '';
+                    filterCharPicker();
+                    setTimeout(function () { search.focus(); }, 50);
+                }
+            }
+
+            function filterCharPicker() {
+                var q = document.getElementById('mpcPickerSearch').value.toLowerCase();
+                var items = document.querySelectorAll('#mpcPickerList .char-picker-item');
+                items.forEach(function (el) {
+                    var name = (el.dataset.name || '').toLowerCase();
+                    var game = (el.dataset.game || '').toLowerCase();
+                    el.classList.toggle('hidden', q && !name.includes(q) && !game.includes(q));
+                });
+            }
+
+            function selectCharPickerItem(el) {
+                var id = el.dataset.id;
+                var name = el.dataset.name;
+                var game = el.dataset.game;
+                var hasImg = el.dataset.hasImg;
+
+                document.getElementById('mpc_char_value').value = id;
+
+                var btn = document.getElementById('mpcPickerBtn');
+                if (hasImg) {
+                    btn.innerHTML =
+                        '<img class="char-picker-selected-img" src="/img/character/' + id + '">' +
+                        '<span class="char-picker-selected-name">' + name + '</span>' +
+                        '<span class="char-picker-selected-game">' + game + '</span>';
+                } else {
+                    btn.innerHTML =
+                        '<span class="char-picker-selected-fallback">🎭</span>' +
+                        '<span class="char-picker-selected-name">' + name + '</span>' +
+                        '<span class="char-picker-selected-game">' + game + '</span>';
+                }
+
+                document.getElementById('mpcPickerDropdown').classList.remove('show');
+                btn.classList.remove('open');
+            }
+
+            function resetCharPicker() {
+                document.getElementById('mpc_char_value').value = '';
+                document.getElementById('mpcPickerBtn').innerHTML =
+                    '<span class="char-picker-placeholder">-- Select Character --</span>';
+                document.getElementById('mpcPickerDropdown').classList.remove('show');
+                document.getElementById('mpcPickerBtn').classList.remove('open');
+            }
+
+            // Close picker when clicking outside
+            document.addEventListener('click', function (e) {
+                var picker = document.getElementById('mpcCharPicker');
+                if (picker && !picker.contains(e.target)) {
+                    document.getElementById('mpcPickerDropdown').classList.remove('show');
+                    document.getElementById('mpcPickerBtn').classList.remove('open');
+                }
+            });
+
+            // Form validation — require character selection
+            document.getElementById('mpcAddForm').addEventListener('submit', function (e) {
+                if (!document.getElementById('mpc_char_value').value) {
+                    e.preventDefault();
+                    alert('Please select a character');
+                }
+            });
+        </script>
+        {% endif %}
+
+    </main>
+</div><!-- end admin-layout -->
+
+<script src="/static/admin.js?v={{ range(1, 1000000) | random }}"></script>
+<script src="/static/admin-modal-fix.js"></script>
+
+{% endblock %}

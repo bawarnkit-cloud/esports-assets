@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Teams - Esports Hub{% endblock %}
+
+{% block extra_style %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap"
+    rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams.css') }}">
+{% endblock %}
+
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline
+       data-src-pc="/static/videos/teams.mp4"
+       data-src-mobile="/static/videos/teammb.mp4">
+</video>
+{% endblock %}
+
+{% block content %}
+
+<div class="tm-page">
+
+    <!-- Hero -->
+    <div class="tm-hero" data-reveal>
+        <div class="tm-hero-text">
+            <h1>Teams</h1>
+            <p>Esports Teams Roster • <span id="tmCountBadge">{{ teams|length }}</span> Teams</p>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="tm-search-wrap" data-reveal data-delay="1">
+        <span class="tm-search-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+        </span>
+        <input class="tm-search" id="teamSearch" placeholder="ค้นหาทีม..." oninput="filterTeams()" autocomplete="off">
+    </div>
+
+    <!-- Grid -->
+    <div class="tm-grid" id="teamContainer" data-reveal data-delay="2">
+
+        {% if teams %}
+        {% for team in teams %}
+        <a href="/team/{{ team.team_id }}" class="tm-card-link" data-name="{{ team.team_name | lower }}">
+            <div class="tm-card" style="--tm-color: {{ team.brand_color if team.brand_color else '#1db954' }};">
+                <div class="tm-card-logo">
+                    {% if team.logo %}
+                    <img src="/img/team_logo/{{ team.team_id }}" alt="{{ team.team_name }}">
+                    {% else %}
+                    <div class="tm-card-logo-placeholder">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="tm-card-name">{{ team.team_name }}</div>
+                <div class="tm-card-arrow">
+                    <svg viewBox="0 0 14 14" width="12" height="12" fill="none">
+                        <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        <div class="tm-empty" id="tmEmpty">
+            <div class="tm-empty-icon">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </div>
+            <p>ไม่พบทีมที่ค้นหา</p>
+        </div>
+
+    </div>
+</div>
+
+<script src="/static/teams-page.js"></script>
+
+{% endblock %}

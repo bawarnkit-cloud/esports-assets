@@ -1,0 +1,344 @@
+/* =============================================================================
+   TOURNAMENT TIMELINE — Spotify Dark Theme
+   ============================================================================= */
+
+.timeline-section {
+    padding: 0 0 60px;
+}
+
+.timeline-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 28px 24px;
+}
+
+.timeline-header h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.timeline-empty {
+    text-align: center;
+    padding: 64px 20px;
+    color: rgba(255,255,255,0.25);
+    font-size: 0.9rem;
+}
+
+/* ── Main timeline track ── */
+.timeline-track {
+    position: relative;
+    padding: 0 20px 0 48px;
+    max-width: 760px;
+}
+
+/* The vertical green line */
+.timeline-track::before {
+    content: '';
+    position: absolute;
+    left: 60px;
+    top: 8px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        #1db954 0%,
+        rgba(29,185,84,0.3) 60%,
+        transparent 100%
+    );
+}
+
+/* ── Day group ── */
+.tl-day-group {
+    margin-bottom: 32px;
+}
+
+/* ── Day milestone ── */
+.tl-day {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.tl-day-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+    /* dot sits ON the vertical line: left edge at (60px - 20px/2) = 50px from track left */
+}
+
+.tl-day-dot.past {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.2);
+    box-shadow: none;
+}
+.tl-day-dot.upcoming {
+    background: #1db954;
+    border: 3px solid #0a1510;
+    box-shadow: 0 0 0 5px rgba(29,185,84,0.2), 0 0 16px rgba(29,185,84,0.35);
+    animation: tl-dot-pulse 2.4s ease infinite;
+}
+.tl-day-dot.today {
+    background: #1db954;
+    border: 3px solid #0a1510;
+    box-shadow: 0 0 0 7px rgba(29,185,84,0.2), 0 0 24px rgba(29,185,84,0.45);
+    animation: tl-dot-pulse 1.8s ease infinite;
+}
+
+@keyframes tl-dot-pulse {
+    0%,100% { box-shadow: 0 0 0 5px rgba(29,185,84,0.2), 0 0 16px rgba(29,185,84,0.3); }
+    50%      { box-shadow: 0 0 0 10px rgba(29,185,84,0.08), 0 0 28px rgba(29,185,84,0.18); }
+}
+
+.tl-day-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tl-day-date {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.tl-day-badge {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.tl-day-badge.past-badge {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.35);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.tl-day-badge.upcoming-badge {
+    background: rgba(29,185,84,0.15);
+    color: #1db954;
+    border: 1px solid rgba(29,185,84,0.3);
+}
+
+.tl-day-badge.today-badge {
+    background: #1db954;
+    color: #000;
+}
+
+/* ── Match items ── */
+.tl-matches {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 36px;
+    position: relative;
+}
+
+/* Horizontal tick from the line to match card */
+.tl-matches::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(255,255,255,0.06);
+}
+
+.tl-match {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    background: #181818;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    transition: border-color 0.22s, background 0.22s, transform 0.2s, box-shadow 0.22s;
+}
+
+.tl-match:hover {
+    border-color: rgba(29,185,84,0.5);
+    background: #1f1f1f;
+    transform: translateX(6px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+/* Connector tick from the sidebar line */
+.tl-match::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+}
+
+/* Left stripe = status color */
+.tl-match-stripe {
+    width: 4px;
+    flex-shrink: 0;
+}
+.tl-match-stripe.finished { background: rgba(255,255,255,0.15); }
+.tl-match-stripe.upcoming { background: #1db954; }
+.tl-match-stripe.live {
+    background: #ff4444;
+    animation: tl-live 1.2s ease infinite;
+}
+@keyframes tl-live {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+
+/* Main body grid */
+.tl-match-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+}
+
+/* Team side */
+.tl-team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tl-team.right {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+.tl-team-logo {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+}
+.tl-team-logo-ph {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.tl-team-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 130px;
+}
+.tl-team-name.winner { color: #1db954; }
+
+/* Center: score / vs */
+.tl-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.tl-score {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.tl-score-n { color: rgba(255,255,255,0.4); }
+.tl-score-n.w { color: #1db954; font-size: 1.8rem; }
+.tl-score-sep { color: rgba(255,255,255,0.2); font-size: 1rem; }
+
+.tl-vs-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.25);
+}
+.tl-time {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.75);
+    font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.04em;
+}
+.tl-tba {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+}
+
+/* Right badge panel */
+.tl-match-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 14px;
+    border-left: 1px solid rgba(255,255,255,0.06);
+    min-width: 56px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.02);
+}
+.tl-match-num {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    line-height: 1;
+}
+.tl-match-num span {
+    display: block;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0;
+    font-family: 'Bebas Neue','Barlow Condensed',sans-serif;
+}
+.tl-arrow {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.12);
+    transition: color 0.18s, transform 0.18s;
+}
+.tl-match:hover .tl-arrow {
+    color: #1db954;
+    transform: translateX(3px);
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+    .timeline-track { padding: 0 12px 0 32px; }
+    .timeline-track::before { left: 40px; }
+    .tl-matches { padding-left: 24px; }
+    .tl-match-badge { display: none; }
+    .tl-match-body { grid-template-columns: 1fr 60px 1fr; padding: 12px 12px; gap: 6px; }
+    .tl-team-name { max-width: 80px; font-size: 0.75rem; }
+}

@@ -1,0 +1,360 @@
+body.match-detail-page {
+    --bg-blur: 4px;
+}
+
+/* =============================================================================
+   MATCH DETAIL — Hero, Voting, Info Cards
+   ============================================================================= */
+
+/* ── Light mode fixes ── */
+
+
+
+
+
+/* =============================================================================
+   MATCH DETAIL PAGE
+   ============================================================================= */
+
+/* ── Match Hero ── */
+.md-hero {
+    position: relative;
+    padding: 56px 40px 40px;
+    margin-bottom: 28px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+    border: 1px solid rgba(255, 255, 255, .07);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+
+.md-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(100, 120, 255, .12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(255, 80, 80, .1) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.md-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+}
+
+.md-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .1);
+    color: rgba(255, 255, 255, .6);
+}
+
+.md-badge.status-live {
+    background: rgba(255, 60, 60, .2);
+    border-color: rgba(255, 60, 60, .4);
+    color: #ff6060;
+}
+
+.md-badge.status-done {
+    background: rgba(80, 200, 120, .15);
+    border-color: rgba(80, 200, 120, .3);
+    color: #50c878;
+}
+
+.md-badge.status-soon {
+    background: rgba(100, 150, 255, .15);
+    border-color: rgba(100, 150, 255, .3);
+    color: #88aaff;
+}
+
+.md-hero-matchup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    position: relative;
+}
+
+.md-team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    max-width: 200px;
+    text-decoration: none;
+    transition: transform .2s;
+}
+
+.md-team:hover {
+    transform: translateY(-4px);
+}
+
+.md-team-logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .06);
+    padding: 10px;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .7));
+    border: 2px solid rgba(255, 255, 255, .1);
+}
+
+.md-team-logo-ph {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .06);
+}
+
+.md-team-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    letter-spacing: .01em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+
+.md-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    min-width: 160px;
+}
+
+.md-score {
+    font-size: 64px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: .05em;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, .5);
+    line-height: 1;
+}
+
+.md-vs {
+    font-size: 38px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, .85);
+    background: rgba(255, 255, 255, .1);
+    padding: 14px 36px;
+    border-radius: 18px;
+    letter-spacing: .1em;
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 4px 28px rgba(0, 0, 0, .3);
+}
+
+.md-match-time {
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .55);
+    letter-spacing: .05em;
+}
+
+.md-divider {
+    width: 1px;
+    height: 120px;
+    background: rgba(255, 255, 255, .08);
+}
+
+/* ── Vote Strip ── */
+.md-vote {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.md-vote-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .35);
+    margin-right: 4px;
+}
+
+.md-vote-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .15);
+    background: rgba(255, 255, 255, .07);
+    color: rgba(255, 255, 255, .8);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.md-vote-btn:hover {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .3);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.md-vote-btn.voted {
+    background: rgba(29, 185, 84, .2);
+    border-color: #1db954;
+    color: #1db954;
+}
+
+.md-vote-count {
+    background: rgba(255, 255, 255, .1);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+}
+
+.md-vote-btn.voted .md-vote-count {
+    background: rgba(29, 185, 84, .2);
+}
+
+.md-stream-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: rgba(255, 30, 30, .15);
+    border: 1px solid rgba(255, 60, 60, .4);
+    color: #ff6060;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .2s;
+}
+
+.md-stream-btn:hover {
+    background: rgba(255, 30, 30, .3);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* ── Info Grid ── */
+.md-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.md-info-card {
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color .2s;
+}
+
+.md-info-card:hover {
+    border-color: rgba(255, 255, 255, .16);
+}
+
+.md-info-card-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .7);
+    letter-spacing: .04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.md-info-card-body {
+    padding: 20px;
+}
+
+.md-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .04);
+    font-size: 13px;
+}
+
+.md-info-row:last-child {
+    border-bottom: none;
+}
+
+.md-info-key {
+    color: rgba(255, 255, 255, .4);
+    font-weight: 600;
+}
+
+.md-info-val {
+    color: rgba(255, 255, 255, .85);
+    font-weight: 700;
+}
+
+.md-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px;
+    color: rgba(255, 255, 255, .3);
+    font-size: 13px;
+}
+
+.md-empty-icon {
+    font-size: 36px;
+}
+
+/* ── Vote Bar ── */
+.md-vote-bar-wrap {
+    margin-top: 14px;
+}
+
+.md-vote-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255, 255, 255, .4);
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.md-vote-bar {
+    background: rgba(255, 255, 255, .07);
+    border-radius: 6px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.md-vote-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #1db954, #17a349);
+    transition: width .5s ease;
+}

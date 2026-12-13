@@ -1,0 +1,23 @@
+/* =============================================================================
+   ESPORTS HUB — Main Stylesheet (imports)
+   Replace your single style.css <link> with this file.
+   Or import only the pages you need.
+   ============================================================================= */
+
+@import "base.css?v=3";
+@import "sidebar.css?v=2";
+@import "home.css?v=2";
+@import "games.css?v=6";
+@import "teams.css?v=2";
+@import "team-detail.css?v=2";
+@import "players.css?v=3";
+@import "tournaments.css?v=2";
+@import "admin.css?v=2";
+@import "admin-panel.css?v=2";
+@import "profile.css?v=2";
+@import "match-detail.css?v=2";
+@import "login.css?v=5";
+@import "responsive.css?v=7";
+@import "matches.css?v=1";
+@import "bracket.css?v=2";
+@import "timeline.css?v=2";

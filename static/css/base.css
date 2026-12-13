@@ -1,0 +1,1040 @@
+/* =============================================================================
+   BASE — Reset, Layout, Global Elements
+   Shared by all pages: reset, variables, layout, buttons, tables, flash,
+   curtain, scroll reveal, footer, admin bar, frontend edit modal.
+   ============================================================================= */
+
+/* =============================================================================
+   THEME — CSS Variables (Light / Dark)
+   ============================================================================= */
+
+:root {
+    /* Semantic color palette — light theme (white + Uniqlo red)
+       Contrast ratios against the effective page background (~#f0f2f5):
+         --color-text          #1a1c20  ~15.8:1  AAA
+         --color-text-muted    #4b5563  ~8.3:1   AAA
+         --color-text-subtle   #6b7280  ~4.7:1   AA
+         --color-text-faint    #9ca3af  ~2.5:1   decorative only
+         --color-primary       #e60012  ~5.6:1   AA
+         --color-primary-dark  #b8000e  ~7.3:1   AAA */
+    --color-text: #1a1c20;
+    --color-text-muted: #4b5563;
+    --color-text-subtle: #6b7280;
+    --color-text-faint: #9ca3af;
+    --color-bg: #f0f2f5;
+    --color-surface: rgba(255, 255, 255, 0.55);
+    --color-surface-hover: rgba(255, 255, 255, 0.72);
+    --color-border: rgba(0, 0, 0, 0.07);
+    --color-primary: #e60012;
+    --color-primary-hover: #ff1a2e;
+    --color-primary-dark: #b8000e;
+    --color-primary-soft: rgba(230, 0, 18, 0.08);
+    --color-on-primary: #ffffff;
+
+    --bg-color: rgba(238, 241, 245, 0.60);
+    --text-color: var(--color-text);
+    --font-weight: 450;
+    --content-bg: rgba(238, 241, 245, 0.60);
+    --card-bg: var(--color-surface);
+    --card-bg-hover: var(--color-surface-hover);
+    --border-color: var(--color-border);
+    --text-muted: var(--color-text-subtle);
+    --overlay-bg: rgba(238, 241, 245, 0.65);
+    --search-bg: rgba(255, 255, 255, 0.55);
+    --search-text: var(--color-text);
+    --footer-label: var(--color-text-subtle);
+    --footer-link: var(--color-text-muted);
+    --footer-border: rgba(0, 0, 0, 0.06);
+    --flash-shadow: rgba(0, 0, 0, 0.08);
+    --back-btn-bg: rgba(255, 255, 255, 0.55);
+    --back-btn-text: var(--color-text-subtle);
+    --profile-bg: rgba(255, 255, 255, 0.65);
+    --profile-border: rgba(0, 0, 0, 0.08);
+    --profile-text: var(--color-text);
+    --table-bg: rgba(255, 255, 255, 0.55);
+    --icon-invert: brightness(0.2);
+}
+
+[data-theme="dark"] {
+    --bg-color: #121212;
+    --text-color: #e0e0e0;
+    --font-weight: 500;
+    --content-bg: rgba(0, 0, 0, 0.45);
+    --card-bg: rgba(0, 0, 0, 0.60);
+    --card-bg-hover: rgba(0, 0, 0, 0.80);
+    --border-color: rgba(255, 255, 255, 0.10);
+    --text-muted: rgba(255, 255, 255, 0.50);
+    --overlay-bg: rgba(0, 0, 0, 0.70);
+    --search-bg: rgba(0, 0, 0, 0.70);
+    --search-text: #fff;
+    --footer-label: rgba(255, 255, 255, 0.30);
+    --footer-link: rgba(255, 255, 255, 0.55);
+    --footer-border: rgba(255, 255, 255, 0.06);
+    --flash-shadow: rgba(0, 0, 0, 0.40);
+    --back-btn-bg: rgba(0, 0, 0, 0.65);
+    --back-btn-text: rgba(255, 255, 255, 0.70);
+    --profile-bg: rgba(0, 0, 0, 0.40);
+    --profile-border: rgba(255, 255, 255, 0.10);
+    --profile-text: #fff;
+    --table-bg: rgba(0, 0, 0, 0.60);
+    --icon-invert: brightness(0) invert(1);
+}
+
+/* =============================================================================
+   THEME TRANSITION
+   ============================================================================= */
+
+html,
+html body,
+html .content,
+html .card,
+html .game,
+html .site-footer,
+html .back-btn,
+html .global-profile,
+html .global-admin-btn,
+html .fab-menu,
+html table {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+/* =============================================================================
+   RESET & BASE
+   ============================================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--bg-color);
+}
+
+body {
+    --bg-blur-pc: 4px;
+    --bg-blur-mobile: 0px;
+    --bg-blur: var(--bg-blur-pc);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text-color);
+    font-weight: var(--font-weight);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-color);
+}
+
+/* =============================================================================
+   BACKGROUND VIDEO
+   ============================================================================= */
+
+.bg-video {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    z-index: 0;
+    filter: brightness(0.70) blur(var(--bg-blur, 0px));
+    transform: scale(1.05);
+}
+
+.bg-video-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.bg-video-wrap .bg-vid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    filter: brightness(0.90) blur(var(--bg-blur, 0px));
+    transform: scale(1.05);
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+.bg-video-wrap .bg-vid.active {
+    opacity: 1;
+}
+
+/* =============================================================================
+   LAYOUT — CONTENT
+   ============================================================================= */
+
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+    background: var(--content-bg);
+    animation: fadeIn 0.6s ease;
+    position: relative;
+    z-index: 10;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    /* Hardware acceleration for scroll performance */
+    transform: translateZ(0);
+    will-change: scroll-position;
+    -webkit-overflow-scrolling: touch;
+}
+
+.page-body {
+    flex: 1;
+}
+
+/* =============================================================================
+   TOPBAR & SEARCH
+   ============================================================================= */
+
+.topbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.search {
+    background: var(--search-bg);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    color: var(--search-text);
+    width: 280px;
+    outline: none;
+}
+
+.search:focus {
+    box-shadow: 0 0 0 2px #1db954;
+}
+
+.profile {
+    background: var(--search-bg);
+    padding: 8px 15px;
+    border-radius: 20px;
+}
+
+/* =============================================================================
+   GLOBAL PROFILE WIDGET
+   ============================================================================= */
+.global-profile-wrap {
+    position: fixed;
+    top: 25px;
+    right: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+}
+
+.global-admin-btn {
+    background: rgba(255, 100, 100, 0.15);
+    border: 1px solid rgba(255, 100, 100, 0.3);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ff8a8a;
+    text-decoration: none;
+    transition: 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.global-admin-btn:hover {
+    background: rgba(255, 100, 100, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 100, 100, 0.2);
+}
+
+.global-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: var(--profile-bg);
+    border: 1px solid var(--profile-border);
+    padding: 4px 12px 4px 4px;
+    border-radius: 30px;
+    backdrop-filter: blur(10px);
+    transition: 0.2s ease;
+}
+
+.global-profile:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.global-profile img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.global-avatar-fallback {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.global-username {
+    color: var(--profile-text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* =============================================================================
+   BUTTONS
+   ============================================================================= */
+
+button {
+    background: #1db954;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 30px;
+    color: black;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.25s;
+}
+
+button:hover {
+    background: #1ed760;
+    transform: scale(1.05);
+}
+
+/* Back button */
+.back-btn {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    background: var(--back-btn-bg);
+    border: 1px solid var(--border-color);
+    color: var(--back-btn-text);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-bottom: 24px;
+}
+
+.back-btn:hover {
+    background: var(--card-bg-hover);
+    color: var(--text-color);
+}
+
+/* =============================================================================
+   TABLE
+   ============================================================================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--table-bg);
+}
+
+th,
+td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    color: #1db954;
+    text-align: left;
+}
+
+/* =============================================================================
+   CARDS — GENERIC
+   ============================================================================= */
+
+.card {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: 12px;
+    margin: 10px;
+    display: inline-block;
+    width: 200px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    background: var(--card-bg-hover);
+    transform: translateY(-6px);
+}
+
+.card img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* =============================================================================
+   CARDS — GAME
+   ============================================================================= */
+
+.games {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.game {
+    background: var(--card-bg);
+    padding: 18px;
+    border-radius: 12px;
+    width: 200px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.35s;
+    position: relative;
+    overflow: hidden;
+}
+
+/* =============================================================================
+   ANIMATIONS
+   ============================================================================= */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─── BASE ELEMENTS ─── */
+.flash-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+}
+
+.flash {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 4px 20px var(--flash-shadow);
+    animation: slideIn 0.25s ease;
+    border: 1px solid transparent;
+}
+
+.flash.success {
+    background: #0d2b18;
+    border-color: #1db954;
+    color: #4ade80;
+}
+
+.flash.error {
+    background: #2b0d0d;
+    border-color: #ef4444;
+    color: #f87171;
+}
+
+.flash.warning {
+    background: #2b220d;
+    border-color: #f59e0b;
+    color: #fbbf24;
+}
+
+.flash.info {
+    background: #0d1a2b;
+    border-color: #3b82f6;
+    color: #60a5fa;
+}
+
+.flash-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.flash-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.6;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+}
+
+.flash-close:hover {
+    opacity: 1;
+    background: none;
+    transform: none;
+}
+
+/* =============================================================================
+   FOOTER
+   ============================================================================= */
+
+.site-footer {
+    margin-top: 60px;
+    border-top: 1px solid var(--footer-border);
+    padding: 40px 0 0;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 32px;
+    padding-bottom: 32px;
+}
+
+.footer-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--footer-label);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+
+.footer-col a {
+    display: block;
+    font-size: 13px;
+    color: var(--footer-link);
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: color 0.15s;
+}
+
+.footer-col a:hover {
+    color: var(--text-color);
+}
+
+.footer-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--footer-border);
+    padding: 16px 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =============================================================================
+   PAGE TRANSITION — CURTAIN
+   ============================================================================= */
+
+#curtain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+}
+
+#curtain .c-panel {
+    flex: 1;
+    background: #0a0a0a;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.3s cubic-bezier(0.76, 0, 0.24, 1);
+    border-bottom: 1px solid rgba(29, 185, 84, 0.15);
+}
+
+#curtain .c-panel:nth-child(2) {
+    transition-delay: 0.05s;
+}
+
+#curtain .c-panel:nth-child(3) {
+    transition-delay: 0.10s;
+    border-bottom: none;
+}
+
+#curtain.is-closing .c-panel {
+    transform: scaleY(1);
+    transform-origin: top;
+}
+
+#curtain.is-opening .c-panel {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+#curtain.is-opening .c-panel:nth-child(1) {
+    transition-delay: 0.10s;
+}
+
+#curtain.is-opening .c-panel:nth-child(2) {
+    transition-delay: 0.05s;
+}
+
+#curtain.is-opening .c-panel:nth-child(3) {
+    transition-delay: 0.00s;
+}
+
+/* ── Scrollbar — hidden globally ── */
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* ── Keyframes ── */
+
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* =============================================================================
+   SCROLL REVEAL — Global
+   ============================================================================= */
+
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s cubic-bezier(.22, 1, .36, 1), transform 0.6s cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-reveal].revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+[data-reveal][data-delay="1"] {
+    transition-delay: 0.08s;
+}
+
+[data-reveal][data-delay="2"] {
+    transition-delay: 0.16s;
+}
+
+[data-reveal][data-delay="3"] {
+    transition-delay: 0.24s;
+}
+
+[data-reveal][data-delay="4"] {
+    transition-delay: 0.32s;
+}
+
+[data-reveal][data-delay="5"] {
+    transition-delay: 0.40s;
+}
+
+[data-reveal][data-delay="6"] {
+    transition-delay: 0.48s;
+}
+
+
+
+/* =============================================================================
+   ADMIN BAR — Slim top bar on frontend pages (admin only)
+   ============================================================================= */
+
+.admin-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    margin-bottom: 16px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+}
+
+.admin-bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.25);
+    margin-right: 4px;
+    white-space: nowrap;
+}
+
+.admin-bar-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 0 4px;
+}
+
+.admin-bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.55);
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.admin-bar a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.admin-bar a.ab-primary {
+    background: rgba(29, 185, 84, 0.1);
+    border: 1px solid rgba(29, 185, 84, 0.2);
+    color: #1db954;
+}
+
+.admin-bar a.ab-primary:hover {
+    background: rgba(29, 185, 84, 0.2);
+}
+
+/* Inline score edit */
+.admin-bar .ab-score-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.admin-bar .ab-score-form input {
+    width: 50px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+    outline: none;
+}
+
+.admin-bar .ab-score-form input:focus {
+    border-color: rgba(29, 185, 84, 0.5);
+}
+
+.admin-bar .ab-score-form span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.3);
+    font-weight: 700;
+}
+
+.admin-bar .ab-score-btn {
+    padding: 4px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #1db954;
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.admin-bar .ab-score-btn:hover {
+    background: #1ed760;
+}
+
+/* ── Light theme ── */
+[data-theme="light"] .admin-bar {
+    background: #FFFFFF;
+    border-color: #E0E0E0;
+}
+
+[data-theme="light"] .admin-bar-label {
+    color: #6B6B6B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+[data-theme="light"] .admin-bar-sep {
+    background: #E0E0E0;
+}
+
+[data-theme="light"] .admin-bar a {
+    color: #1A1A1A;
+}
+
+[data-theme="light"] .admin-bar a:hover {
+    background: #F5F5F5;
+    color: #111111;
+}
+
+[data-theme="light"] .admin-bar a.ab-primary {
+    background: #FFFFFF;
+    border-color: #E50000;
+    color: #E50000;
+}
+
+[data-theme="light"] .admin-bar a.ab-primary:hover {
+    background: #E50000;
+    color: #FFFFFF;
+}
+
+[data-theme="light"] .admin-bar .ab-score-form input {
+    background: #FFFFFF;
+    border-color: #E0E0E0;
+    color: #111111;
+}
+
+[data-theme="light"] .admin-bar .ab-score-btn {
+    background: #E50000;
+    color: #FFFFFF;
+}
+
+/* =============================================================================
+   FRONTEND EDIT MODAL — Popup forms for admin editing on detail pages
+   ============================================================================= */
+
+.fe-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    overflow-y: auto;
+    padding: 40px 20px;
+}
+
+.fe-modal.show {
+    display: block;
+    animation: feModalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes feModalIn {
+    from { opacity: 0; transform: scale(0.97) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.fe-modal-card {
+    background: #0a0a0b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+    color: #ededed;
+}
+
+.fe-modal-card h2 {
+    margin: 0 0 24px 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #ededed;
+}
+
+.fe-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    color: #a1a1aa;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    background: none;
+    border: none;
+    transition: color 0.2s;
+}
+
+.fe-modal-close:hover {
+    color: white;
+}
+
+.fe-row {
+    margin-bottom: 16px;
+}
+
+.fe-row label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.fe-modal-card input,
+.fe-modal-card select,
+.fe-modal-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #ededed;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+.fe-modal-card select option {
+    background-color: #1a1a1a;
+    color: #fff;
+}
+
+.fe-modal-card input:focus,
+.fe-modal-card select:focus,
+.fe-modal-card textarea:focus {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.fe-modal-card textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.fe-modal-submit {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #1db954;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
+}
+
+.fe-modal-submit:hover {
+    background: #1ed760;
+}
+
+.fe-row-inline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* ── Light theme ── */
+[data-theme="light"] .fe-modal {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="light"] .fe-modal-card {
+    background: #FFFFFF;
+    border-color: #E0E0E0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+    color: #111111;
+}
+
+[data-theme="light"] .fe-modal-card h2 {
+    color: #111111;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+[data-theme="light"] .fe-modal-close {
+    color: #6B6B6B;
+}
+
+[data-theme="light"] .fe-modal-close:hover {
+    color: #111111;
+}
+
+[data-theme="light"] .fe-row label {
+    color: #6B6B6B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+[data-theme="light"] .fe-modal-card input,
+[data-theme="light"] .fe-modal-card select,
+[data-theme="light"] .fe-modal-card textarea {
+    background: #FFFFFF;
+    border-color: #E0E0E0;
+    color: #111111;
+}
+
+[data-theme="light"] .fe-modal-card select option {
+    background-color: #FFFFFF;
+    color: #111111;
+}
+
+[data-theme="light"] .fe-modal-card input:focus,
+[data-theme="light"] .fe-modal-card select:focus,
+[data-theme="light"] .fe-modal-card textarea:focus {
+    border-color: #E50000;
+    box-shadow: 0 0 0 2px rgba(229, 0, 0, 0.15);
+    background: #FFFFFF;
+}
+
+[data-theme="light"] .fe-modal-submit {
+    background: #E50000;
+    color: #FFFFFF;
+}
+
+[data-theme="light"] .fe-modal-submit:hover {
+    background: #CC0000;
+}

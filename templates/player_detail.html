@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.nickname }}{% endblock %}
+
+{% block bg_video %}
+<div class="bg-video-wrap">
+    <video class="bg-video bg-vid active" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/reze1.mp4"
+           data-src-mobile="/static/videos/pochita.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/reze2.mp4"
+           data-src-mobile="/static/videos/pochita1.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/reze3.mp4"
+           data-src-mobile="/static/videos/pochita2.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/reze5.mp4"
+           data-src-mobile="/static/videos/pochita3.mp4">
+    </video>
+</div>
+
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+
+{% block extra_style %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+{% if is_admin %}
+<div class="admin-bar" data-reveal>
+    <span class="admin-bar-label">Admin</span>
+    <div class="admin-bar-sep"></div>
+    <a href="#" onclick="feOpen('editPlayerPopup');return false;">✏️ Edit Player</a>
+    <a href="/admin?tab=characters">🎭 Characters</a>
+    <a href="/admin" class="ab-primary">⚙️ Admin Panel</a>
+</div>
+
+{# ── Edit Player Popup ── #}
+<div class="fe-modal" id="editPlayerPopup">
+    <div class="fe-modal-card">
+        <button class="fe-modal-close" onclick="feClose('editPlayerPopup')">&times;</button>
+        <h2>Edit Player</h2>
+        <form method="POST" action="/admin/edit_player/{{ player.player_id }}" enctype="multipart/form-data">
+            <input type="hidden" name="redirect_to" value="/player/{{ player.player_id }}">
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Nickname</label>
+                    <input type="text" name="nickname" value="{{ player.nickname }}" required>
+                </div>
+                <div class="fe-row">
+                    <label>Role</label>
+                    <input type="text" name="role" value="{{ player.role or '' }}">
+                </div>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Team</label>
+                    <select name="team_id">
+                        <option value="">-- No Team --</option>
+                        {% for t in all_teams %}
+                        <option value="{{ t.team_id }}" {% if t.team_id == player.team_id %}selected{% endif %}>{{ t.team_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="fe-row">
+                    <label>Game</label>
+                    <select name="game_id">
+                        <option value="">-- No Game --</option>
+                        {% for g in all_games %}
+                        <option value="{{ g.game_id }}" {% if g.game_id == player.game_id %}selected{% endif %}>{{ g.game_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Nationality</label>
+                    <input type="text" name="nationality" value="{{ player.nationality or 'TH' }}">
+                </div>
+                <div class="fe-row">
+                    <label>Instagram</label>
+                    <input type="text" name="instagram" value="{{ player.instagram or '' }}">
+                </div>
+            </div>
+            <div class="fe-row">
+                <label>Bio</label>
+                <textarea name="bio">{{ player.bio or '' }}</textarea>
+            </div>
+            <div class="fe-row">
+                <label>Achievements</label>
+                <textarea name="achievements">{{ player.achievements or '' }}</textarea>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>YouTube</label>
+                    <input type="text" name="youtube" value="{{ player.youtube or '' }}">
+                </div>
+                <div class="fe-row">
+                    <label>Profile Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+            </div>
+            <div class="fe-row">
+                <label>Cover Image</label>
+                <input type="file" name="cover_image" accept="image/*">
+            </div>
+            <button type="submit" class="fe-modal-submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- HERO -->
+<div class="player-hero" data-reveal>
+    {% if player.cover %}
+    {% if player.cover is string and player.cover.startswith('http') %}
+    <img src="{{ player.cover }}" class="player-hero-bg" alt="cover">
+    {% else %}
+    <img src="/img/player_cover/{{ player.player_id }}" class="player-hero-bg" alt="cover">
+    {% endif %}
+    {% else %}
+    <div class="no-cover">🎮</div>
+    {% endif %}
+
+    <div class="player-hero-gradient"></div>
+
+    <div class="player-hero-content">
+        <div class="player-hero-left">
+            <h1>{{ player.nickname }}</h1>
+            <div class="player-hero-meta">
+                {% if player.role %}
+                <span class="hero-badge role">⚡ {{ player.role }}</span>
+                {% endif %}
+                {% if player.team_name %}
+                <span class="hero-badge team">🛡️ {{ player.team_name }}</span>
+                {% endif %}
+                {% if player.game_name %}
+                <span class="hero-badge game">🎮 {{ player.game_name }}</span>
+                {% endif %}
+                {% if player.nationality %}
+                <span class="hero-badge nat">🌏 {{ player.nationality }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="POST" action="/favorite/player/{{ player.player_id }}" class="hero-fav-form">
+            <input type="hidden" name="next" value="/player/{{ player.player_id }}">
+            <button type="submit" class="hero-fav-btn {{ 'active' if is_fav else '' }}">
+                {{ "❤️ ถูกใจแล้ว" if is_fav else "🤍 ถูกใจ" }}
+            </button>
+        </form>
+    </div>
+</div>
+
+{# ── Prev / Next navigation ── #}
+{% if prev_id or next_id %}
+<div class="pn-nav">
+    {% if prev_id %}
+    <a href="/player/{{ prev_id }}" class="pn-btn prev">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+        </svg>
+        ผู้เล่นก่อนหน้า
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+    {% if next_id %}
+    <a href="/player/{{ next_id }}" class="pn-btn next">
+        ผู้เล่นถัดไป
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+        </svg>
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- BODY -->
+<div class="player-body" data-reveal data-delay="1">
+
+    <!-- LEFT: Bio + Social -->
+    <div>
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>📖</span>
+                <h2>Biography</h2>
+            </div>
+            <div class="info-card-body">
+                {% if player.bio %}
+                <p class="bio-text">{{ player.bio }}</p>
+                {% else %}
+                <p class="bio-text text-placeholder">ยังไม่มีข้อมูล</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🏆</span>
+                <h2>Achievements</h2>
+            </div>
+            <div class="info-card-body">
+                {% if player.achievements %}
+                <ul class="achievements-list">
+                    {% for achievement in player.achievements.replace('\r', '').split('\n') %}
+                    {% if achievement.strip() %}
+                    <li class="achievement-item">
+                        <span class="achievement-icon"><i class="fa-solid fa-medal"></i></span>
+                        <span>{{ achievement.strip() }}</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="bio-text text-placeholder">ยังไม่มีข้อมูล</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if player_characters %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🎮</span>
+                <h2>Signature Characters</h2>
+            </div>
+            <div class="sig-chars-scroll">
+                {% for ch in player_characters %}
+                <div class="sig-char-card" data-char-id="{{ ch.character_id }}" title="{{ ch.name }}">
+                    <div class="sig-char-img">
+                        {% if ch.image %}
+                        <img src="/img/character/{{ ch.character_id }}" alt="{{ ch.name }}">
+                        {% else %}
+                        <span>🎭</span>
+                        {% endif %}
+                    </div>
+                    <div class="sig-char-name">{{ ch.name }}</div>
+                    {% if ch.role %}
+                    <div class="sig-char-role">{{ ch.role }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if player.instagram or player.youtube %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🔗</span>
+                <h2>Social Media</h2>
+            </div>
+            <div class="info-card-body">
+                <div class="social-links">
+                    {% if player.instagram %}
+                    <a href="{{ player.instagram }}" target="_blank" class="social-btn instagram">
+                        <div class="social-icon"><i class="fa-brands fa-instagram"></i></div>
+                        <div>
+                            <div>Instagram</div>
+                            <div class="social-btn-sub">{{ player.instagram
+                                | truncate(40) }}</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square social-btn-arrow"></i>
+                    </a>
+                    {% endif %}
+                    {% if player.youtube %}
+                    <a href="{{ player.youtube }}" target="_blank" class="social-btn youtube">
+                        <div class="social-icon"><i class="fa-brands fa-youtube"></i></div>
+                        <div>
+                            <div>YouTube</div>
+                            <div class="social-btn-sub">{{ player.youtube |
+                                truncate(40) }}</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square social-btn-arrow"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if player.mouse or player.keyboard or player.headset or player.mousepad or player.monitor %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🖱️</span>
+                <h2>Setup</h2>
+            </div>
+            <div class="eq-scroll-wrap">
+                {% set eq_items = [
+                (player.mouse, player.mouse_img, 'mouse_img', '🖱️', 'Mouse'),
+                (player.keyboard, player.keyboard_img, 'keyboard_img', '⌨️', 'Keyboard'),
+                (player.headset, player.headset_img, 'headset_img', '🎧', 'Headset'),
+                (player.mousepad, player.mousepad_img, 'mousepad_img', '🟫', 'Mousepad'),
+                (player.monitor, player.monitor_img, 'monitor_img', '🖥️', 'Monitor'),
+                ] %}
+                {% for name, img, col, icon, label in eq_items %}
+                {% if name %}
+                <div class="eq-card">
+                    <div class="eq-card-img">
+                        {% if img %}
+                        <img src="/img/player_eq/{{ player.player_id }}/{{ col }}" alt="{{ name }}">
+                        {% else %}
+                        <span>{{ icon }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="eq-card-label">{{ label }}</div>
+                    <div class="eq-card-name">{{ name }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: Sidebar stats -->
+    <div>
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🃏</span>
+                <h2>Player Info</h2>
+            </div>
+            <div class="info-card-body info-card-body-compact">
+                <div class="stat-row">
+                    <span class="stat-label">Nickname</span>
+                    <span class="stat-value">{{ player.nickname }}</span>
+                </div>
+                {% if player.role %}
+                <div class="stat-row">
+                    <span class="stat-label">Role</span>
+                    <span class="stat-value stat-value-highlight">{{ player.role }}</span>
+                </div>
+                {% endif %}
+                {% if player.team_name %}
+                <div class="stat-row">
+                    <span class="stat-label">Team</span>
+                    <span class="stat-value">{{ player.team_name }}</span>
+                </div>
+                {% endif %}
+                {% if player.game_name %}
+                <div class="stat-row">
+                    <span class="stat-label">Game</span>
+                    <span class="stat-value">{{ player.game_name }}</span>
+                </div>
+                {% endif %}
+                {% if player.nationality %}
+                <div class="stat-row">
+                    <span class="stat-label">Nationality</span>
+                    <span class="stat-value">{{ player.nationality }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if player.image %}
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>🖼️</span>
+                <h2>Player Photo</h2>
+            </div>
+            <div class="info-card-body info-card-body-tight">
+                <img src="/img/player/{{ player.player_id }}" alt="{{ player.nickname }}"
+                    class="player-photo-img">
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- RADAR CHART -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <span>📊</span>
+                <h2>Player Stats</h2>
+            </div>
+            <div class="info-card-body info-card-body-chart">
+                <canvas id="playerRadar" width="300" height="300"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SPOTIFY CHAR PANEL -->
+<div class="char-panel-overlay" id="charOverlay"></div>
+<div class="char-panel" id="charPanel">
+    <div class="char-panel-art" id="charPanelArt">
+        <button class="char-panel-close" id="charPanelClose">✕</button>
+        <div class="char-panel-art-gradient"></div>
+    </div>
+    <div class="char-panel-info">
+        <div class="char-panel-name" id="charPanelName"></div>
+        <div id="charPanelRoleBadge"></div>
+        <div class="char-panel-game-label" id="charPanelGame"></div>
+    </div>
+    <div class="char-panel-section-label">SKILLS</div>
+    <div class="char-panel-skills" id="charPanelSkills"></div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="application/json" id="playerRadarData">
+{
+    "labels": {{ stat_labels | safe }},
+    "data": [{{ player.stat1 or 0 }}, {{ player.stat2 or 0 }}, {{ player.stat3 or 0 }}, {{ player.stat4 or 0 }}, {{ player.stat5 or 0 }}, {{ player.stat6 or 0 }}]
+}
+</script>
+<script src="{{ url_for('static', filename='player_radar.js') }}"></script>
+
+<script type="application/json" id="charData">
+{{ player_characters | tojson }}
+</script>
+
+<script>
+    (function () {
+        const raw = document.getElementById('charData');
+        if (!raw) return;
+        const chars = JSON.parse(raw.textContent);
+        if (!chars || !chars.length) return;
+
+        const charMap = {};
+        chars.forEach(ch => { charMap[ch.character_id] = ch; });
+
+        const panel = document.getElementById('charPanel');
+        const overlay = document.getElementById('charOverlay');
+        const panelArt = document.getElementById('charPanelArt');
+        const panelName = document.getElementById('charPanelName');
+        const panelRole = document.getElementById('charPanelRoleBadge');
+        const panelGame = document.getElementById('charPanelGame');
+        const panelSkills = document.getElementById('charPanelSkills');
+        const closeBtn = document.getElementById('charPanelClose');
+
+        // Move to body to avoid transform confinement in .content
+        if (overlay && overlay.parentNode !== document.body) {
+            document.body.appendChild(overlay);
+        }
+        if (panel && panel.parentNode !== document.body) {
+            document.body.appendChild(panel);
+        }
+
+        function openPanel(ch) {
+            // Clean old media
+            panelArt.querySelectorAll('.cp-img, .cp-video, .char-panel-art-fallback')
+                .forEach(el => el.remove());
+
+            if (ch.has_video) {
+                function isYouTubeUrl(url) {
+                    return /youtube\.com|youtu\.be/i.test(url || '');
+                }
+                function getYouTubeEmbedUrl(url) {
+                    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    if (!m) return url;
+                    var vid = m[1];
+                    return 'https://www.youtube.com/embed/' + vid + '?autoplay=1&mute=1&loop=1&playlist=' + vid + '&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1';
+                }
+
+                if (ch.video_url && isYouTubeUrl(ch.video_url)) {
+                    // YouTube → iframe (no controls, no branding)
+                    const iframe = document.createElement('iframe');
+                    iframe.src = getYouTubeEmbedUrl(ch.video_url);
+                    iframe.className = 'cp-video';
+                    iframe.setAttribute('frameborder', '0');
+                    iframe.setAttribute('allow', 'autoplay; encrypted-media');
+                    iframe.style.width = '100%';
+                    iframe.style.height = '100%';
+                    iframe.style.objectFit = 'cover';
+                    iframe.style.pointerEvents = 'none';
+                    panelArt.insertBefore(iframe, panelArt.firstChild);
+                } else if (ch.video_url) {
+                    // Direct URL → video element with URL directly
+                    const video = document.createElement('video');
+                    video.className = 'cp-video';
+                    video.src = ch.video_url;
+                    video.autoplay = true;
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    panelArt.insertBefore(video, panelArt.firstChild);
+                } else {
+                    // Blob video → use API with loading spinner
+                    const loader = document.createElement('div');
+                    loader.className = 'video-loader';
+                    loader.innerHTML = '<div class="loader-ring"></div><div class="loader-text">Loading video…</div>';
+                    panelArt.insertBefore(loader, panelArt.firstChild);
+
+                    const video = document.createElement('video');
+                    video.className = 'cp-video';
+                    video.src = '/api/character_video/' + ch.character_id;
+                    video.autoplay = true;
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    video.style.display = 'none';
+                    video.addEventListener('canplay', function () {
+                        video.style.display = '';
+                        if (loader.parentNode) loader.parentNode.removeChild(loader);
+                    }, { once: true });
+                    panelArt.insertBefore(video, panelArt.firstChild);
+                }
+            } else if (ch.image) {
+                const img = document.createElement('img');
+                img.className = 'cp-img';
+                img.src = '/img/character/' + ch.character_id;
+                img.alt = ch.name;
+                panelArt.insertBefore(img, panelArt.firstChild);
+            } else {
+                const fb = document.createElement('div');
+                fb.className = 'char-panel-art-fallback';
+                fb.textContent = '🎭';
+                panelArt.insertBefore(fb, panelArt.firstChild);
+            }
+
+            // Info
+            panelName.textContent = ch.name;
+
+            panelRole.innerHTML = ch.role
+                ? `<span class="char-panel-role-badge">⚡ ${ch.role}</span>`
+                : '';
+
+            panelGame.textContent = ch.game_name ? `🎮 ${ch.game_name}` : '';
+
+            // Skills
+            const skills = ch.skills || [];
+            if (!skills.length) {
+                panelSkills.innerHTML = '<div class="char-panel-no-skills">ยังไม่มีข้อมูล skill</div>';
+            } else {
+                panelSkills.innerHTML = skills.map(sk => `
+                <div class="skill-row">
+                    ${sk.skill_key
+                        ? `<div class="skill-key-badge">${sk.skill_key}</div>`
+                        : ''}
+                    <div class="skill-icon-wrap">
+                        ${sk.image
+                        ? `<img src="/img/skill/${sk.skill_id}" alt="${sk.name}">`
+                        : '⚡'}
+                    </div>
+                    <div class="skill-text">
+                        <div class="skill-name">${sk.name || ''}</div>
+                        <div class="skill-desc">${sk.description || ''}</div>
+                    </div>
+                </div>
+            `).join('');
+            }
+
+            panel.classList.add('open');
+            overlay.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePanel() {
+            panel.classList.remove('open');
+            overlay.classList.remove('visible');
+            document.body.style.overflow = '';
+            // Stop video playback + remove loader + iframes
+            panelArt.querySelectorAll('.cp-video').forEach(v => { if (v.pause) v.pause(); v.remove(); });
+            panelArt.querySelectorAll('.video-loader').forEach(el => el.remove());
+        }
+
+        document.querySelectorAll('.sig-char-card[data-char-id]').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = parseInt(card.dataset.charId);
+                const ch = charMap[id];
+                if (ch) openPanel(ch);
+            });
+        });
+
+        closeBtn.addEventListener('click', closePanel);
+        overlay.addEventListener('click', closePanel);
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closePanel();
+        });
+    })();
+</script>
+
+
+{% endblock %}

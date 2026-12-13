@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin{% endblock %}
+
+{% block content %}
+<div class="section-card" style="max-width:900px; margin:40px auto;">
+    <div class="section-card-header">
+        <h2>Manage Users</h2>
+    </div>
+    <div class="section-card-body">
+        <table class="data-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.role }}</td>
+                </tr>
+                {% else %}
+                <tr class="no-records">
+                    <td colspan="3" style="text-align:center; padding:20px; color:rgba(255,255,255,0.4);">No users found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1617 @@
+body.team-detail-page {
+    --bg-blur: 4px;
+}
+
+/* =============================================================================
+   TEAM DETAIL — Hero, Players, Carousel
+   ============================================================================= */
+
+/* team detail page */
+.team-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.team-logo {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+}
+
+/* team detail — fav buttons */
+.fav-btn {
+    background: none;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 15px;
+    cursor: pointer;
+    color: white;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fav-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: none;
+}
+
+.fav-btn.active {
+    border-color: #e53935;
+    color: #e53935;
+}
+
+.fav-btn-sm {
+    background: rgba(0, 0, 0, 0.6);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.fav-btn-sm:hover {
+    transform: scale(1.2);
+    color: #fff;
+}
+
+.fav-btn-sm svg {
+    fill: none;
+    stroke: currentColor;
+    transition: fill 0.2s, stroke 0.2s;
+}
+
+.fav-btn-sm.active {
+    color: #ff4d4d;
+}
+
+.fav-btn-sm.active svg {
+    fill: #ff4d4d;
+    stroke: #ff4d4d;
+}
+
+/* team detail — game tabs */
+.game-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    padding: 4px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    width: fit-content;
+}
+
+.game-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 8px 18px;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+    user-select: none;
+    position: relative;
+}
+
+.game-tab img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    border-radius: 4px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.game-tab:hover {
+    background: rgba(0, 0, 0, 0.6);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.game-tab:hover img {
+    opacity: 0.9;
+}
+
+.game-tab.active {
+    background: var(--brand-1a, rgba(29, 185, 84, 0.15));
+    border-color: var(--brand-44, rgba(29, 185, 84, 0.3));
+    color: var(--brand, #1db954);
+}
+
+.game-tab.active img {
+    opacity: 1;
+}
+
+.game-players-section {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.game-players-section.active {
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+    pointer-events: auto;
+    opacity: 1;
+}
+
+/* =============================================================================
+   TEAM DETAIL — CAROUSEL & PLAYER FLIP CARDS
+   ============================================================================= */
+
+.carousel-wrapper {
+    position: relative;
+    padding: 0 44px;
+}
+
+.carousel-track-container {
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 14px;
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ── Player slide / flip card ── */
+.player-slide {
+    flex-shrink: 0;
+    width: 220px;
+    height: 320px;
+    position: relative;
+    perspective: 1000px;
+}
+
+.flip-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    border-radius: 14px;
+}
+
+.player-slide:hover .flip-inner {
+    transform: rotateY(180deg);
+}
+
+/* ── Front face ── */
+.flip-front {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+}
+
+.flip-front img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+}
+
+.flip-front .no-photo {
+    width: 100%;
+    height: 240px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+}
+
+.card-info {
+    padding: 12px 14px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card-info h3 {
+    margin: 0 0 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.card-info .role {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand, #1db954);
+    margin: 0;
+}
+
+/* top accent line */
+.flip-front::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--brand, #1db954), transparent);
+    border-radius: 0 0 4px 4px;
+    opacity: 0.7;
+    z-index: 2;
+}
+
+/* ── Back face ── */
+.flip-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(8, 14, 10, 0.97);
+    border: 1px solid var(--brand-44, rgba(29, 185, 84, 0.26));
+    box-shadow: 0 0 30px var(--brand-1a, rgba(29, 185, 84, 0.1)) inset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 20px 16px;
+    text-decoration: none;
+    color: #fff;
+}
+
+.back-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--brand-44, rgba(29, 185, 84, 0.4));
+    box-shadow: 0 0 20px var(--brand-1a, rgba(29, 185, 84, 0.15));
+}
+
+.back-no-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.flip-back h3 {
+    margin: 4px 0 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.back-role {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand, #1db954);
+}
+
+.back-game {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.35);
+    letter-spacing: 0.04em;
+}
+
+.back-hint {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand, #1db954);
+    opacity: 0.7;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--brand-44, rgba(29, 185, 84, 0.3));
+    padding: 5px 14px;
+    border-radius: 20px;
+    transition: opacity 0.2s;
+}
+
+.flip-back:hover .back-hint {
+    opacity: 1;
+}
+
+/* fav button on slide */
+.fav-btn-sm {
+    position: absolute !important;
+    top: 10px;
+    right: 10px;
+    z-index: 20;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s, transform 0.2s, color 0.2s;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.fav-btn-sm:hover {
+    background: rgba(0, 0, 0, 0.85);
+    transform: scale(1.15) !important;
+    color: #fff;
+}
+
+.fav-btn-sm.active {
+    color: #ff4d4d;
+    border-color: rgba(255, 77, 77, 0.5);
+}
+
+/* ── Carousel controls ── */
+.carousel-btn {
+    position: absolute;
+    top: 45%;
+    transform: translateY(-50%);
+    background: rgba(10, 16, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.8);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.carousel-btn:hover {
+    background: var(--brand-1a, rgba(29, 185, 84, 0.15));
+    border-color: var(--brand, #1db954);
+    color: #fff;
+}
+
+.carousel-btn.prev {
+    left: 2px;
+}
+
+.carousel-btn.next {
+    right: 2px;
+}
+
+.carousel-btn:disabled {
+    opacity: 0.15;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* ── Dots ── */
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.dot.active {
+    background: var(--brand, #1db954);
+    width: 22px;
+    border-radius: 3px;
+}
+
+/* ─── TEAM DETAIL HERO ─── */
+.th-hero {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    min-height: 260px;
+}
+
+.th-hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+            var(--brand-44) 0%,
+            rgba(0, 0, 0, 0) 45%,
+            rgba(0, 0, 0, 0) 55%,
+            rgba(0, 0, 0, 0.15) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+}
+
+.th-hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* accent top line — brand color */
+.th-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--brand) 30%, var(--brand) 70%, transparent 100%);
+    opacity: 0.85;
+}
+
+.th-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+.th-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding: 28px 32px 32px;
+}
+
+.th-identity {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    margin-top: 16px;
+}
+
+/* Logo */
+.th-logo-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 130px;
+    height: 130px;
+}
+
+.th-logo {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 22px var(--brand-44));
+}
+
+.th-logo-ph {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+}
+
+.th-logo-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--brand-44);
+    animation: ringPulse 3s ease-in-out infinite;
+}
+
+/* Meta */
+.th-meta {
+    flex: 1;
+}
+
+.th-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-1a);
+    border: 1px solid var(--brand-44);
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.th-name {
+    font-size: 40px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.75) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.th-desc {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    max-width: 560px;
+}
+
+.th-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.th-game-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.th-game-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.th-game-pill img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    border-radius: 3px;
+}
+
+.th-socials {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.th-social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.th-social-btn:hover {
+    transform: translateY(-2px);
+    color: #fff;
+    background: rgba(0, 0, 0, 0.7);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.th-social-btn.ig:hover {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    border-color: transparent;
+}
+
+.th-social-btn.yt:hover {
+    background: #ff0000;
+    border-color: #ff0000;
+}
+
+/* ─── TEAM DETAIL SECTIONS ─── */
+.td-section {
+    margin-bottom: 48px;
+    animation: tdSecIn 0.4s ease both;
+}
+
+.td-section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+}
+
+/* accent underline */
+.td-section-head::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: var(--brand, #1db954);
+    border-radius: 2px;
+    opacity: 0.7;
+}
+
+.td-section-icon {
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.td-section-icon-svg {
+    color: var(--brand, #1db954);
+    opacity: 0.75;
+    flex-shrink: 0;
+}
+
+.td-section-head h2 {
+    margin: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: white;
+}
+
+/* ─── TEAM DETAIL GAMES GRID ─── */
+.td-games-grid {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.td-game-card {
+    position: relative;
+    width: 180px;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.td-game-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--brand-44);
+    box-shadow: 0 16px 40px var(--brand-1a);
+}
+
+.td-game-img-wrap {
+    height: 130px;
+    overflow: hidden;
+    position: relative;
+}
+
+.td-game-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 16px;
+    box-sizing: border-box;
+    transition: transform 0.35s;
+}
+
+.td-game-card:hover .td-game-img-wrap img {
+    transform: scale(1.08);
+}
+
+.td-game-noimg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.td-game-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.td-game-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    transition: color 0.2s;
+}
+
+.td-game-label svg {
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.td-game-card:hover .td-game-label svg {
+    opacity: 1;
+    transform: translateX(2px);
+}
+
+.td-game-card:hover .td-game-label {
+    color: var(--brand);
+}
+
+/* game-tab active — brand */
+.game-tab.active {
+    background: var(--brand-1a) !important;
+    border-color: var(--brand) !important;
+    color: var(--brand) !important;
+}
+
+/* carousel dot active — brand */
+.dot.active {
+    background: var(--brand) !important;
+    width: 20px;
+    border-radius: 4px;
+}
+
+/* carousel prev/next hover — brand */
+.carousel-btn:hover {
+    background: var(--brand-1a) !important;
+    border-color: var(--brand) !important;
+}
+
+/* ─── TEAM DETAIL DIVIDER ─── */
+.td-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    margin: 0 0 40px;
+}
+
+/* ─── GAMES TABS ─── */
+.game-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.game-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 500px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.game-tab:hover {
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+}
+
+.game-tab img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.game-players-section {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.game-players-section.active {
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+    pointer-events: auto;
+    animation: fadeIn 0.3s ease;
+}
+
+/* ─── CAROUSEL ─── */
+.carousel-wrapper {
+    position: relative;
+    padding: 0 44px;
+}
+
+.carousel-track-container {
+    overflow: hidden;
+    padding-top: 10px;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 16px;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: 0.2s;
+}
+
+.carousel-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%) scale(1.05);
+}
+
+.carousel-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.carousel-btn.prev {
+    left: 0;
+}
+
+.carousel-btn.next {
+    right: 0;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 20px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.dot:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* ─── FLIP CARD ─── */
+.player-slide {
+    width: 220px;
+    height: 320px;
+    flex-shrink: 0;
+    perspective: 1000px;
+    position: relative;
+}
+
+.flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    transform-style: preserve-3d;
+    border-radius: 14px;
+}
+
+.flip-front,
+.flip-back {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.flip-front {
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+}
+
+.flip-front img,
+.flip-front .no-photo {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+}
+
+.flip-front .no-photo {
+    background: #1a1a1a;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+}
+
+.flip-front .card-info {
+    padding: 10px 14px 14px;
+    flex: 1;
+}
+
+.flip-front .card-info h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: white;
+}
+
+.flip-front .card-info .role {
+    margin: 0;
+    color: #1db954;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* =============================================================================
+   LIGHT MODE
+   ============================================================================= */
+
+/* =============================================================================
+   TEAM DETAIL — FLIP CARD
+   ============================================================================= */
+
+.player-slide {
+    flex-shrink: 0;
+    width: 220px;
+    height: 320px;
+    position: relative;
+    perspective: 1000px;
+}
+
+.flip-front,
+.flip-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+}
+
+.flip-back {
+    background: linear-gradient(160deg, var(--brand-1a, #0a1a0a) 0%, #111 60%, var(--brand-1a, #0d1a1a) 100%);
+    border: 1px solid var(--brand, rgba(29, 185, 84, 0.25));
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    text-decoration: none;
+    color: white;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.flip-back .back-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--brand, #1db954);
+    margin-bottom: 4px;
+}
+
+.flip-back .back-no-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 3px solid var(--brand, #1db954);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 4px;
+}
+
+.flip-back h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.flip-back .back-role {
+    background: var(--brand-1a, rgba(29, 185, 84, 0.15));
+    border: 1px solid var(--brand-44, rgba(29, 185, 84, 0.35));
+    color: var(--brand, #1db954);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.flip-back .back-game {
+    font-size: 12px;
+    color: #888;
+}
+
+.flip-back .back-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 10px;
+    width: 100%;
+}
+
+.team-tournaments {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 30px;
+}
+
+.team-t-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 14px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    transition: 0.2s;
+}
+
+.team-t-row:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: translateX(4px);
+}
+
+.tt-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.tt-info {
+    flex: 1;
+}
+
+.tt-info h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.tt-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #888;
+}
+
+.tt-prize {
+    font-size: 14px;
+    font-weight: bold;
+    color: #f0c040;
+    flex-shrink: 0;
+}
+
+/* =============================================================================
+   GAME DETAIL — TEAMS & PLAYERS GRID
+   ============================================================================= */
+.tp-tourney-block {
+    margin-bottom: 28px;
+}
+
+.tp-tourney-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(29, 185, 84, 0.2);
+}
+
+.tp-tourney-icon {
+    font-size: 15px;
+}
+
+.tp-tourney-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1db954;
+    flex: 1;
+}
+
+.tp-tourney-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.55);
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.04em;
+}
+
+/* align-items-start ทำให้แต่ละ card สูงตามเนื้อหาตัวเอง ไม่ยืดตาม row */
+.tp-team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    align-items: start;
+}
+
+.tp-team-card {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    align-self: start;
+}
+
+.tp-team-card:hover {
+    border-color: rgba(29, 185, 84, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tp-team-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.tp-team-head:hover {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.tp-logo-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tp-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.tp-logo-ph {
+    font-size: 22px;
+}
+
+.tp-team-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.tp-team-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tp-team-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+    margin-top: 2px;
+}
+
+.tp-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.tp-view-btn {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1db954;
+    text-decoration: none;
+    background: rgba(29, 185, 84, 0.1);
+    border: 1px solid rgba(29, 185, 84, 0.25);
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+
+.tp-view-btn:hover {
+    background: rgba(29, 185, 84, 0.2);
+}
+
+.tp-expand-icon {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.3);
+    transition: transform 0.25s ease;
+    line-height: 1;
+    display: inline-block;
+}
+
+.tp-expand-icon.open {
+    transform: rotate(180deg);
+}
+
+.tp-players-panel {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 10px 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tp-players-panel.open {
+    display: flex;
+}
+
+.tp-player-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    transition: background 0.15s;
+}
+
+.tp-player-chip:hover {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.tp-player-chip img,
+.tp-player-ph {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: rgba(0, 0, 0, 0.65);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tp-player-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tp-player-nick {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tp-player-role {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1db954;
+    background: rgba(29, 185, 84, 0.1);
+    border: 1px solid rgba(29, 185, 84, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.featured-game .fav-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 14px;
+    cursor: pointer;
+    color: inherit;
+    transform: none;
+}
+
+.featured-game .fav-btn:hover {
+    transform: scale(1.2);
+    background: none;
+}
+
+.team-item .fav-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    cursor: pointer;
+    transform: none;
+}
+
+.team-item .fav-btn:hover {
+    transform: scale(1.2);
+    background: none;
+}
+
+
+/* ── Keyframes ── */
+
+@keyframes ringPulse {
+
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.85;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes tdSecIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ── Responsive ── */
+
+/* Tablet */
+@media (max-width: 900px) {
+    .th-identity {
+        gap: 24px;
+    }
+
+    .th-logo-wrap,
+    .th-logo,
+    .th-logo-ph {
+        width: 100px;
+        height: 100px;
+    }
+
+    .th-name {
+        font-size: 32px;
+    }
+
+    .carousel-wrapper {
+        padding: 0 36px;
+    }
+
+    .player-slide {
+        width: 175px;
+        height: 255px;
+    }
+
+    .flip-front img,
+    .flip-front .no-photo {
+        height: 175px;
+    }
+
+    .td-games-grid {
+        gap: 12px;
+    }
+
+    .td-game-card {
+        width: 155px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .th-hero-inner {
+        padding: 20px 18px 24px;
+    }
+
+    .th-identity {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        margin-top: 8px;
+    }
+
+    .th-logo-wrap,
+    .th-logo,
+    .th-logo-ph {
+        width: 80px;
+        height: 80px;
+    }
+
+    .th-name {
+        font-size: 26px;
+        letter-spacing: -0.01em;
+    }
+
+    .th-desc {
+        font-size: 13px;
+        margin-bottom: 14px;
+    }
+
+    .th-actions {
+        gap: 10px;
+    }
+
+    .game-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 2px;
+    }
+
+    .game-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .game-tab {
+        flex-shrink: 0;
+        padding: 7px 14px;
+        font-size: 12px;
+    }
+
+    .carousel-wrapper {
+        padding: 0 28px;
+    }
+
+    .player-slide {
+        width: 160px;
+        height: 240px;
+    }
+
+    .flip-front img,
+    .flip-front .no-photo {
+        height: 162px;
+    }
+
+    .carousel-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+    }
+
+    .td-games-grid {
+        gap: 10px;
+    }
+
+    .td-game-card {
+        width: calc(50% - 5px);
+    }
+
+    .td-section {
+        margin-bottom: 36px;
+    }
+
+    .td-section-head {
+        margin-bottom: 16px;
+    }
+}
+
+/* Very small */
+@media (max-width: 400px) {
+    .th-name {
+        font-size: 22px;
+    }
+
+    .player-slide {
+        width: 145px;
+        height: 220px;
+    }
+
+    .flip-front img,
+    .flip-front .no-photo {
+        height: 148px;
+    }
+
+    .td-game-card {
+        width: calc(50% - 5px);
+    }
+}

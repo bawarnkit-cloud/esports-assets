@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}{{ match.team1_name }} vs {{ match.team2_name }} | Match Details{% endblock %}
+
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline
+       data-src-pc="/static/videos/yutaryu.mp4"
+       data-src-mobile="/static/videos/matchdemb.mp4">
+</video>
+{% endblock %}
+
+{% block content %}
+
+{% if is_admin %}
+<div class="admin-bar" data-reveal>
+    <span class="admin-bar-label">Admin</span>
+    <div class="admin-bar-sep"></div>
+    <form class="ab-score-form" onsubmit="saveScore(event)">
+        <input type="number" id="ab_s1" value="{{ match.team1_score if match.team1_score is not none else '' }}" min="0" placeholder="0" title="{{ match.team1_name }}">
+        <span>:</span>
+        <input type="number" id="ab_s2" value="{{ match.team2_score if match.team2_score is not none else '' }}" min="0" placeholder="0" title="{{ match.team2_name }}">
+        <button type="submit" class="ab-score-btn">Save</button>
+    </form>
+    <div class="admin-bar-sep"></div>
+    <a href="/admin?tab=scores">⚙️ Admin Panel</a>
+</div>
+{% endif %}
+
+{# ── Hero ── #}
+<div class="md-hero" data-reveal>
+    <div class="md-hero-meta">
+        <a href="/tournament/{{ match.tournament_id }}" class="md-badge" style="text-decoration:none;">🏆 {{
+            match.tournament_name }}</a>
+        <span class="md-badge">🎮 {{ match.game_name }}</span>
+        <span class="md-badge">📅 {{ match.match_date }}</span>
+        {% if match.match_time %}
+        <span class="md-badge">🕐 {{ match.match_time }}</span>
+        {% endif %}
+        {% if match.team1_score is not none %}
+        <span class="md-badge status-done">✓ FINISHED</span>
+        {% else %}
+        <span class="md-badge status-soon">⏳ UPCOMING</span>
+        {% endif %}
+    </div>
+
+    <div class="md-hero-matchup">
+        {# Team 1 #}
+        {% set t1_bg = match.team1_color if match.team1_color else '#1a2a4a' %}
+        <a href="/team/{{ match.team1_id }}" class="md-team" style="--t1-bg: {{ t1_bg }};">
+            {% if match.team1_logo %}
+            <img src="/img/team_logo/{{ match.team1_id }}" class="md-team-logo" alt="{{ match.team1_name }}">
+            {% else %}
+            <div class="md-team-logo-ph" style="background-color: var(--t1-bg);">
+                {{ (match.team1_name or '?')[:2].upper() }}
+            </div>
+            {% endif %}
+            <span class="md-team-name">{{ match.team1_name }}</span>
+        </a>
+
+        <div class="md-divider"></div>
+
+        {# Score / VS #}
+        <div class="md-center">
+            {% if match.team1_score is not none %}
+            <div class="md-score">{{ match.team1_score }} — {{ match.team2_score }}</div>
+            {% else %}
+            <div class="md-vs">VS</div>
+            {% if match.match_time %}
+            <div class="md-match-time">🕐 {{ match.match_time }}</div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="md-divider"></div>
+
+        {# Team 2 #}
+        {% set t2_bg = match.team2_color if match.team2_color else '#2a1a1a' %}
+        <a href="/team/{{ match.team2_id }}" class="md-team" style="--t2-bg: {{ t2_bg }};">
+            {% if match.team2_logo %}
+            <img src="/img/team_logo/{{ match.team2_id }}" class="md-team-logo" alt="{{ match.team2_name }}">
+            {% else %}
+            <div class="md-team-logo-ph" style="background-color: var(--t2-bg);">
+                {{ (match.team2_name or '?')[:2].upper() }}
+            </div>
+            {% endif %}
+            <span class="md-team-name">{{ match.team2_name }}</span>
+        </a>
+    </div>
+</div>
+
+{# ── Vote Strip ── #}
+<div class="md-vote" data-reveal data-delay="1">
+    <span class="md-vote-label">🗳️ Predictions</span>
+
+    <form method="POST" action="/vote/{{ match.match_id }}/{{ match.team1_id }}" style="margin:0;">
+        <button type="submit"
+            class="md-vote-btn {% if user_votes.get(match.match_id) == match.team1_id %}voted{% endif %}">
+            {{ match.team1_short_name or match.team1_name }}
+            <span class="md-vote-count">{{ vote_counts.get(match.match_id, {}).get(match.team1_id, 0) }}</span>
+        </button>
+    </form>
+
+    <form method="POST" action="/vote/{{ match.match_id }}/{{ match.team2_id }}" style="margin:0;">
+        <button type="submit"
+            class="md-vote-btn {% if user_votes.get(match.match_id) == match.team2_id %}voted{% endif %}">
+            {{ match.team2_short_name or match.team2_name }}
+            <span class="md-vote-count">{{ vote_counts.get(match.match_id, {}).get(match.team2_id, 0) }}</span>
+        </button>
+    </form>
+
+    {% set v1 = vote_counts.get(match.match_id, {}).get(match.team1_id, 0) %}
+    {% set v2 = vote_counts.get(match.match_id, {}).get(match.team2_id, 0) %}
+    {% set vtotal = v1 + v2 %}
+    {% if vtotal > 0 %}
+    <div class="md-vote-bar-wrap" style="flex:1; min-width:200px; --w-pct: {{ ((v1 / vtotal) * 100) | round | int }}%;">
+        <div class="md-vote-bar-labels">
+            <span>{{ ((v1 / vtotal) * 100) | round | int }}%</span>
+            <span>{{ ((v2 / vtotal) * 100) | round | int }}%</span>
+        </div>
+        <div class="md-vote-bar">
+            {% set w_pct = ((v1 / vtotal) * 100) | round | int %}
+            <div class="md-vote-bar-fill" style="width: var(--w-pct);"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if match.stream_url %}
+    <a href="{{ match.stream_url }}" target="_blank" class="md-stream-btn">▶ Watch Live</a>
+    {% endif %}
+</div>
+
+{# ── Info Cards ── #}
+<div class="md-info-grid" data-reveal data-delay="2">
+    <div class="md-info-card">
+        <div class="md-info-card-head">📋 Match Details</div>
+        <div class="md-info-card-body">
+            <div class="md-info-row">
+                <span class="md-info-key">Tournament</span>
+                <span class="md-info-val">{{ match.tournament_name or '—' }}</span>
+            </div>
+            <div class="md-info-row">
+                <span class="md-info-key">Game</span>
+                <span class="md-info-val">{{ match.game_name or '—' }}</span>
+            </div>
+            <div class="md-info-row">
+                <span class="md-info-key">Date</span>
+                <span class="md-info-val">{{ match.match_date or '—' }}</span>
+            </div>
+            <div class="md-info-row">
+                <span class="md-info-key">Time</span>
+                <span class="md-info-val">{{ match.match_time or '—' }}</span>
+            </div>
+            <div class="md-info-row">
+                <span class="md-info-key">Status</span>
+                <span class="md-info-val">{{ 'Finished' if match.team1_score is not none else 'Upcoming' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="md-info-card">
+        <div class="md-info-card-head" style="color: var(--t1-bg, #fff);">🛡️ {{ match.team1_name }} Lineup</div>
+        <div class="md-info-card-body" style="display: flex; flex-direction: column; gap: 10px;">
+            {% for p in team1_players %}
+            <a href="/player/{{ p.player_id }}"
+                style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;">
+                <div style="flex-shrink: 0;">
+                    {% if p.image %}
+                    <img src="/img/player/{{ p.player_id }}"
+                        style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;"
+                        alt="{{ p.nickname }}">
+                    {% else %}
+                    <div
+                        style="width: 45px; height: 45px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ p.nickname[:2].upper() }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-weight: 600; font-size: 1rem;">{{ p.nickname }}</div>
+                    <div style="font-size: 0.8rem; color: #aaa;">{{ p.role or 'Player' }}</div>
+                </div>
+            </a>
+            {% else %}
+            <div class="md-empty" style="padding: 20px;">
+                <div class="md-empty-icon">👤</div>
+                <span>Roster not available yet</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="md-info-card">
+        <div class="md-info-card-head" style="color: var(--t2-bg, #fff);">🛡️ {{ match.team2_name }} Lineup</div>
+        <div class="md-info-card-body" style="display: flex; flex-direction: column; gap: 10px;">
+            {% for p in team2_players %}
+            <a href="/player/{{ p.player_id }}"
+                style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: white; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;">
+                <div style="flex-shrink: 0;">
+                    {% if p.image %}
+                    <img src="/img/player/{{ p.player_id }}"
+                        style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;"
+                        alt="{{ p.nickname }}">
+                    {% else %}
+                    <div
+                        style="width: 45px; height: 45px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ p.nickname[:2].upper() }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-weight: 600; font-size: 1rem;">{{ p.nickname }}</div>
+                    <div style="font-size: 0.8rem; color: #aaa;">{{ p.role or 'Player' }}</div>
+                </div>
+            </a>
+            {% else %}
+            <div class="md-empty" style="padding: 20px;">
+                <div class="md-empty-icon">👤</div>
+                <span>Roster not available yet</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<script>
+function saveScore(e) {
+    e.preventDefault();
+    fetch('/admin/update_score/{{ match.match_id }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            team1_score: document.getElementById('ab_s1').value,
+            team2_score: document.getElementById('ab_s2').value
+        })
+    }).then(r => r.json()).then(() => location.reload());
+}
+</script>
+{% endif %}
+
+{% endblock %}

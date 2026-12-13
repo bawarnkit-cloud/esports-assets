@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Games - Esports Hub{% endblock %}
+{% block extra_style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/games.css') }}">
+{% endblock %}
+{% block bg_video %}
+<div class="bg-video-wrap">
+    <video class="bg-video bg-vid active" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/solo1.mp4"
+           data-src-mobile="/static/videos/gamesmb1.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+           data-src-pc="/static/videos/gamespv.mp4"
+           data-src-mobile="/static/videos/gamesmb2.mp4">
+    </video>
+</div>
+
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+{% block content %}
+
+<div class="games-topbar">
+    <div class="games-search-wrap">
+        <img src="/static/images/search.png" class="ico-green" width="16" height="16"
+            style="position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none;">
+        <input type="text" id="gameSearch" class="games-search" placeholder="Search games..." onkeyup="filterGames()"
+            autocomplete="off">
+    </div>
+</div>
+
+<div class="games-page-header" data-reveal>
+    <h1><img src="/static/images/console.png" class="ico-h1"> Games</h1>
+    <p>{{ games|length }} title{{ 's' if games|length != 1 else '' }} available</p>
+</div>
+
+<div class="games-grid" id="gameContainer" data-reveal data-delay="1">
+    {% for g in games %}
+    <a href="/game/{{ g.game_id }}" class="game-card-new card-link" data-name="{{ g.game_name | lower }}">
+        <div class="gc-img-wrap">
+            {% if g.logo %}
+            <img src="/img/game_logo/{{ g.game_id }}" alt="{{ g.game_name }}">
+            {% else %}
+            <div class="gc-emoji"><img src="/static/images/game.png" style="width:52px;height:52px;object-fit:contain;">
+            </div>
+            {% endif %}
+        </div>
+        <div class="gc-footer">
+            <div class="gc-name">{{ g.game_name }}</div>
+            <span class="gc-arrow">→</span>
+        </div>
+    </a>
+    {% endfor %}
+    <div class="games-empty" id="gamesEmpty">ไม่พบเกมที่ค้นหา</div>
+</div>
+
+<script src="/static/games-page.js"></script>
+
+{% endblock %}

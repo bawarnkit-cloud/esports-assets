@@ -1,0 +1,313 @@
+/* =============================================================================
+   MATCHES PAGE — mirrors tournaments.html (trn-masthead) style exactly
+   ============================================================================= */
+
+/* ── Reset global button style for pill buttons ── */
+.mch-pill,
+.mch-pill:hover {
+    background: rgba(255,255,255,0.04);
+    transform: none;
+}
+.mch-pill.active,
+.mch-pill.active:hover {
+    background: #1db954;
+    transform: none;
+}
+
+/* ── Row fade-in animation ── */
+@keyframes mchRowIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.mch-list .mch-row {
+    animation: mchRowIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stagger each row slightly */
+.mch-list .mch-row:nth-child(1)  { animation-delay: 0.04s; }
+.mch-list .mch-row:nth-child(2)  { animation-delay: 0.08s; }
+.mch-list .mch-row:nth-child(3)  { animation-delay: 0.12s; }
+.mch-list .mch-row:nth-child(4)  { animation-delay: 0.16s; }
+.mch-list .mch-row:nth-child(5)  { animation-delay: 0.20s; }
+.mch-list .mch-row:nth-child(6)  { animation-delay: 0.24s; }
+.mch-list .mch-row:nth-child(7)  { animation-delay: 0.28s; }
+.mch-list .mch-row:nth-child(8)  { animation-delay: 0.32s; }
+.mch-list .mch-row:nth-child(9)  { animation-delay: 0.36s; }
+.mch-list .mch-row:nth-child(n+10) { animation-delay: 0.40s; }
+
+/* Masthead fade animation */
+@keyframes mchMastheadIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.mch-masthead {
+    animation: mchMastheadIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mch-filter-bar {
+    animation: mchMastheadIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.matches-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+    font-family: 'Noto Sans Thai', 'DM Sans', sans-serif;
+}
+
+/* ── Masthead card (same as .trn-masthead) ── */
+.mch-masthead {
+    position: relative;
+    padding: 48px 52px 44px;
+    margin-bottom: 16px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 12px 48px rgba(0,0,0,0.30);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+/* Green gradient glow (same as trn-masthead::before) */
+.mch-masthead::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse 70% 90% at 0% 50%, rgba(29,185,84,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 100% 10%, rgba(29,185,84,0.06) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+/* Top hairline (same as trn-masthead::after) */
+.mch-masthead::after {
+    content: '';
+    position: absolute; top: 0; left: 15%; width: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(29,185,84,0.35), transparent);
+    pointer-events: none;
+}
+
+.mch-masthead-bg { display: none; }
+.mch-masthead-inner { position: relative; z-index: 1; }
+
+/* ── Eyebrow (same as .trn-eyebrow) ── */
+.mch-eyebrow {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.22em;
+    color: rgba(29,185,84,0.6);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+}
+.mch-eyebrow::before {
+    content: ''; display: block;
+    width: 20px; height: 1px; background: #1db954;
+}
+
+/* ── Big title (same as .trn-big-title) ── */
+.mch-big-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 9vw, 88px);
+    letter-spacing: 0.04em;
+    margin: 0; line-height: 0.88;
+    color: #1db954;
+    -webkit-text-fill-color: unset;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.25), 0 0 60px rgba(255,255,255,0.08);
+}
+
+/* ── Count strip (same as .trn-count-strip) ── */
+.mch-count-strip { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+
+.mch-count-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; color: #1db954;
+    letter-spacing: 0.08em;
+    background: rgba(29,185,84,0.1);
+    border: 1px solid rgba(29,185,84,0.25);
+    padding: 2px 14px 1px;
+    border-radius: 20px; line-height: 1.6;
+}
+.mch-count-label {
+    font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ── Controls (right side of masthead — search only) ── */
+.mch-search {
+    position: relative; z-index: 1;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 30px;
+    padding: 11px 22px;
+    color: #fff; font-size: 13px;
+    width: 220px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: 'Noto Sans Thai', sans-serif;
+    align-self: center;
+}
+.mch-search:focus {
+    border-color: rgba(29,185,84,0.5);
+    box-shadow: 0 0 0 3px rgba(29,185,84,0.1);
+}
+.mch-search::placeholder { color: rgba(255,255,255,0.28); }
+
+/* ── Filter bar below masthead ── */
+.mch-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px 14px;
+    flex-wrap: wrap;
+}
+
+/* ── Status filter pills ── */
+.mch-pills { display: flex; gap: 6px; }
+.mch-pill {
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.04);
+    transition: all 0.18s;
+    font-family: inherit; line-height: 1.4;
+}
+.mch-pill:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+.mch-pill.active { background: #1db954; border-color: #1db954; color: #000; }
+
+/* ── Tournament dropdown ── */
+.mch-select {
+    padding: 7px 14px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.5);
+    color: rgba(255,255,255,0.65); font-size: 0.73rem; font-weight: 600;
+    outline: none; cursor: pointer; transition: border-color 0.18s;
+    width: 220px;
+}
+.mch-select:focus { border-color: rgba(29,185,84,0.5); }
+.mch-select option { background: #111; color: #fff; }
+
+/* ── Match list ── */
+.mch-list { display: flex; flex-direction: column; gap: 4px; }
+
+.mch-row {
+    position: relative;
+    display: flex; align-items: center;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; overflow: hidden;
+    text-decoration: none; color: #fff;
+    background: rgba(255,255,255,0.025);
+    transition: border-color 0.2s, transform 0.18s, background 0.2s;
+}
+.mch-row:hover {
+    border-color: rgba(29,185,84,0.4);
+    transform: translateX(4px);
+    background: rgba(0,0,0,0.35);
+}
+
+/* Hover fill */
+.mch-row-fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(29,185,84,0.07) 0%, transparent 55%);
+    opacity: 0; transition: opacity 0.25s; pointer-events: none;
+}
+.mch-row:hover .mch-row-fill { opacity: 1; }
+
+/* Status stripe */
+.mch-stripe {
+    width: 3px; flex-shrink: 0; align-self: stretch;
+    background: rgba(255,255,255,0.07);
+}
+.mch-stripe.upcoming { background: #1db954; }
+.mch-stripe.finished { background: rgba(255,255,255,0.14); }
+.mch-stripe.live { background: #ff4444; animation: mch-live 1.2s ease infinite; }
+@keyframes mch-live { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* Row number */
+.mch-num {
+    font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+    font-size: 1.35rem; color: rgba(255,255,255,0.1);
+    min-width: 52px; text-align: center; flex-shrink: 0;
+    padding: 0 4px;
+}
+
+/* Match grid body */
+.mch-body {
+    flex: 1; display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    align-items: center; gap: 10px;
+    padding: 14px 16px;
+}
+
+.mch-team { display: flex; align-items: center; gap: 9px; }
+.mch-team.right { flex-direction: row-reverse; }
+
+.mch-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    object-fit: contain; background: rgba(255,255,255,0.06); flex-shrink: 0;
+}
+.mch-logo-ph {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(255,255,255,0.07); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+}
+.mch-team-name { font-size: 0.87rem; font-weight: 700; line-height: 1.2; }
+
+/* Center: score / vs */
+.mch-center { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mch-score {
+    display: flex; align-items: center; gap: 5px;
+    font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem; line-height: 1;
+}
+.mch-score-n { color: rgba(255,255,255,0.4); }
+.mch-score-n.w { color: #1db954; }
+.mch-score-sep { color: rgba(255,255,255,0.18); font-size: 1rem; }
+.mch-vs { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; color: rgba(255,255,255,0.22); }
+.mch-time {
+    font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem; color: rgba(255,255,255,0.65);
+}
+.mch-tba { font-size: 0.62rem; color: rgba(255,255,255,0.18); font-weight: 700; letter-spacing: .08em; }
+
+/* Tags (like trn-tag) */
+.mch-tags { display: flex; gap: 5px; align-items: center; padding: 0 12px; flex-shrink: 0; flex-wrap: wrap; }
+.mch-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.66rem; font-weight: 600; padding: 3px 9px;
+    border-radius: 999px; border: 1px solid rgba(255,255,255,0.09);
+    color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.03);
+    white-space: nowrap;
+}
+.mch-tag img { width: 10px; height: 10px; object-fit: contain; opacity: 0.5; }
+.mch-tag.date { color: rgba(255,255,255,0.22); }
+
+/* Arrow (same as .trn-row-go) */
+.mch-go {
+    padding: 0 18px; color: rgba(255,255,255,0.15);
+    transition: color 0.18s, transform 0.18s; flex-shrink: 0;
+}
+.mch-row:hover .mch-go { color: #1db954; transform: translateX(3px); }
+
+/* Empty state */
+.mch-empty {
+    text-align: center; padding: 64px 20px;
+    color: rgba(255,255,255,0.2); font-size: 0.9rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+    .mch-masthead { padding: 36px 28px 32px; flex-direction: column; align-items: flex-start; }
+    .mch-controls { align-items: flex-start; width: 100%; }
+    .mch-search, .mch-select { width: 100%; }
+    .mch-pills { flex-wrap: wrap; }
+}
+@media (max-width: 540px) {
+    .mch-tags, .mch-go, .mch-num { display: none; }
+    .mch-body { padding: 12px 10px; gap: 6px; grid-template-columns: 1fr 64px 1fr; }
+    .mch-team-name { font-size: 0.73rem; }
+}

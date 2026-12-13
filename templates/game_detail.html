@@ -1,0 +1,628 @@
+{% extends "base.html" %}
+
+{% set bg_map = {
+'valorant': '/static/videos/APT.mp4',
+'league of legends': '/static/videos/gamespv.mp4',
+'pubg: battlegrounds': '/static/videos/aesxpubg.mp4',
+'arena of valor': '/static/videos/aot.mp4',
+'mobile legends: bang bang': '/static/videos/mlbbxnrt.mp4',
+'overwatch': '/static/videos/owxles.mp4',
+'garena free fire': '/static/videos/ffxjjk.mp4',
+'teamfight tactics': '/static/videos/tft.mp4'} %}
+{% set bg_img_map = {
+'valorant': '/static/images/game-valorant-mobile.jpg',
+'league of legends': '/static/images/game-lol-mobile.jpg',
+'pubg: battlegrounds': '/static/images/game-pubg-mobile.jpg',
+'arena of valor': '/static/images/aot.jpg',
+'mobile legends: bang bang': '/static/images/game-mlbb-mobile.jpg',
+'garena free fire': '/static/images/game-ff-mobile.jpg',
+'overwatch': '/static/images/game-lol-mobile.jpg',
+'teamfight tactics': '/static/images/game-lol-mobile.jpg'} %}
+{% set current_bg = bg_map.get(game.game_name | lower, '/static/videos/fuga.mp4') %}
+{% set current_bg_img = bg_img_map.get(game.game_name | lower, '/static/images/game-bg-mobile.jpg') %}
+{% set bg_mobile_map = {
+'valorant': '/static/videos/yuta0.mp4',
+'league of legends': '/static/videos/pochita.mp4',
+'pubg: battlegrounds': '/static/videos/pochita1.mp4',
+'arena of valor': '/static/videos/aot.mp4',
+'mobile legends: bang bang': '/static/videos/pochita3.mp4',
+'garena free fire': '/static/videos/vs1.mp4',
+'overwatch': '/static/videos/pochita.mp4',
+'teamfight tactics': '/static/videos/pochita.mp4'} %}
+{% set current_bg_mobile = bg_mobile_map.get(game.game_name | lower, '/static/videos/urouta.mp4') %}
+
+{% set platform_map = {
+'Valorant': 'PC',
+'League of Legends': 'PC',
+'PUBG BATTLEGROUNDS': 'PC / Mobile',
+'Arena Of Valor': 'Mobile',
+'Mobile Legends Bang Bang': 'Mobile',
+'Garena Free Fire': 'Mobile'} %}
+{% set current_platform = platform_map.get(game.game_name) %}
+{% set f2p_games = ['Valorant', 'League of Legends', 'PUBG BATTLEGROUNDS', 'Arena Of Valor', 'Mobile Legends Bang Bang',
+'Garena Free Fire'] %}
+{% set is_free_to_play = game.game_name in f2p_games %}
+
+{% block title %}{{ game.game_name }}{% endblock %}
+
+{% block bg_video %}
+{# ===== BACKGROUND VIDEO ===== #}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline poster="{{ current_bg_img }}"
+    src="{{ current_bg }}" data-src-pc="{{ current_bg }}" data-src-mobile="{{ current_bg_mobile }}">
+</video>
+{% endblock %}
+
+{% block content %}
+
+{% if is_admin %}
+<div class="admin-bar" data-reveal>
+    <span class="admin-bar-label">Admin</span>
+    <div class="admin-bar-sep"></div>
+    <a href="#" onclick="feOpen('editGamePopup');return false;">✏️ Edit Game</a>
+    <a href="/admin?tab=characters">🎭 Characters</a>
+    <a href="/admin" class="ab-primary">⚙️ Admin Panel</a>
+</div>
+
+{# ── Edit Game Popup ── #}
+<div class="fe-modal" id="editGamePopup">
+    <div class="fe-modal-card">
+        <button class="fe-modal-close" onclick="feClose('editGamePopup')">&times;</button>
+        <h2>Edit Game</h2>
+        <form method="POST" action="/admin/edit_game/{{ game.game_id }}">
+            <input type="hidden" name="redirect_to" value="/game/{{ game.game_id }}">
+            <div class="fe-row">
+                <label>Game Name</label>
+                <input type="text" name="name" value="{{ game.game_name }}" required>
+            </div>
+            <div class="fe-row">
+                <label>Genre</label>
+                <input type="text" name="genre" value="{{ game.genre or '' }}">
+            </div>
+            <div class="fe-row">
+                <label>Description</label>
+                <textarea name="description">{{ game.description or '' }}</textarea>
+            </div>
+            <button type="submit" class="fe-modal-submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{# ===== GAME HEADER ===== #}
+<div class="game-detail" data-reveal>
+    {% if game.logo %}
+    <img src="/img/game_logo/{{ game.game_id }}" class="game-logo" alt="{{ game.game_name }}">
+    {% endif %}
+    <h1>{{ game.game_name }}</h1>
+    <form method="POST" action="/favorite/game/{{ game.game_id }}">
+        <input type="hidden" name="next" value="/game/{{ game.game_id }}">
+        <button class="fav-btn {{ 'active' if is_fav else '' }}">
+            {{ "❤️ ถูกใจแล้ว" if is_fav else "🤍 ถูกใจ" }}
+        </button>
+    </form>
+    <p class="game-description">{{ game.description }}</p>
+
+    {# ===== QUICK INFO TAGS ===== #}
+    {% if game.genre or current_platform or is_free_to_play %}
+    <div class="quick-info-tags">
+        {% if game.genre %}
+        <span class="qi-tag">🎮 {{ game.genre }}</span>
+        {% endif %}
+        {% if current_platform %}
+        <span class="qi-tag">🖥️ {{ current_platform }}</span>
+        {% endif %}
+        {% if is_free_to_play %}
+        <span class="qi-tag">🎁 Free to Play</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {# ===== STAT BOXES ===== #}
+    {# นับ unique team_id และ player_id #}
+    {% set unique_teams = [] %}
+    {% for t in game_teams %}
+    {% if t.team_id not in unique_teams %}{% set _ = unique_teams.append(t.team_id) %}{% endif %}
+    {% endfor %}
+    {% set unique_players = [] %}
+    {% for p in game_players %}
+    {% if p.player_id not in unique_players %}{% set _ = unique_players.append(p.player_id) %}{% endif %}
+    {% endfor %}
+
+    <div class="stat-boxes" data-reveal data-delay="1">
+        <div class="stat-box">
+            <span class="stat-value">{{ game_tournaments | length }}</span>
+            <div class="stat-label">🏆 Tournaments</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value">{{ unique_teams | length }}</span>
+            <div class="stat-label">👥 Teams</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value">{{ unique_players | length }}</span>
+            <div class="stat-label">🕹️ Players</div>
+        </div>
+        <div class="stat-box">
+            <span class="stat-value">
+                {% if total_prize and total_prize > 0 %}${{ "{:,}".format(total_prize) }}
+                {% else %}—{% endif %}
+            </span>
+            <div class="stat-label">💰 Total Prize Pool</div>
+        </div>
+    </div>
+
+</div>
+
+{% if game.video_url %}
+<div class="video-container">
+    <iframe src="{{ game.video_url }}" frameborder="0" allowfullscreen></iframe>
+</div>
+{% endif %}
+
+{# ===== CHARACTERS ===== #}
+{% if game_characters %}
+<div class="char-section" data-reveal data-delay="1">
+    <div class="lp-header" style="border-radius:14px 14px 0 0; cursor:pointer;" onclick="toggleCharGrid()">
+        <span><img src="/static/images/player.png" class="ico-sm" style="filter:brightness(0) invert(1);"></span>
+        <h3>Characters / Heroes</h3>
+        <span style="margin-left:auto; font-size:12px; color:rgba(255,255,255,0.35);">{{ game_characters|length }}
+            characters</span>
+        <span id="charToggleIcon"
+            style="margin-left:12px; font-size:18px; color:rgba(255,255,255,0.5); transition:transform 0.3s;">▾</span>
+    </div>
+    <div class="char-role-tabs" id="charRoleTabs">
+        <button class="char-role-btn active" onclick="filterCharRole('all', this)">ทั้งหมด</button>
+        {% set roles = [] %}
+        {% for ch in game_characters %}
+        {% if ch.role and ch.role not in roles %}{% set _ = roles.append(ch.role) %}{% endif %}
+        {% endfor %}
+        {% for role in roles | sort %}
+        <button class="char-role-btn" onclick="filterCharRole('{{ role }}', this)">{{ role }}</button>
+        {% endfor %}
+    </div>
+    <div class="char-grid char-grid-collapsed" id="charGrid">
+        {% for ch in game_characters %}
+        <div class="char-card" data-index="{{ loop.index0 }}" data-role="{{ ch.role or '' }}"
+            onclick="openCharPopup(this.getAttribute('data-index'))">
+            {% if ch.image %}
+            <img src="/img/character/{{ ch.character_id }}" alt="{{ ch.name }}" class="char-card-img">
+            {% else %}
+            <div class="char-card-img char-card-placeholder">🎮</div>
+            {% endif %}
+            <div class="char-card-overlay">
+                <div class="char-card-name">{{ ch.name }}</div>
+                {% if ch.role %}<div class="char-card-role">{{ ch.role }}</div>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="char-show-more" id="charShowMore" onclick="toggleCharGrid()">
+        <span id="charShowMoreText">ดูทั้งหมด {{ game_characters|length }} ตัว</span>
+        <span id="charShowMoreIcon">▾</span>
+    </div>
+</div>
+
+<!-- Character Popup -->
+<div class="char-popup-overlay" id="charPopupOverlay" onclick="closeCharPopup(event)">
+    <div class="char-popup" onclick="event.stopPropagation()">
+        <button class="char-popup-close" onclick="closeCharPopup()">&times;</button>
+        <div class="char-popup-img-wrap" id="charPopupImgWrap">
+            <img id="charPopupImg" src="" alt="">
+            <div id="charPopupPlaceholder" class="char-popup-placeholder" style="display:none;">🎮</div>
+        </div>
+        <div class="char-popup-body">
+            <h2 id="charPopupName"></h2>
+            <div class="char-popup-role" id="charPopupRole" style="margin-bottom:12px;"></div>
+            <p class="char-popup-skill" id="charPopupSkill" style="margin-bottom:0;"></p>
+            <div class="char-popup-divider" id="charPopupDivider"></div>
+            <div class="char-popup-label" id="charPopupSkillsTitle">ABILITIES / SKILLS</div>
+
+            <!-- Interactive Skill Selector -->
+            <div class="char-skill-selector" id="charSkillSelector"></div>
+
+            <!-- Skill Details Display -->
+            <div class="char-skill-display" id="charSkillDisplay" style="display:none;">
+                <div class="char-skill-head">
+                    <span class="char-skill-key" id="charSkillKey"></span>
+                    <span id="charSkillName"></span>
+                </div>
+                <div class="char-skill-desc" id="charSkillDesc"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="charsData">
+{{ game_characters|tojson|safe }}
+</script>
+<script>
+    (function () {
+        var charsDataElement = document.getElementById('charsData');
+        var chars = charsDataElement ? JSON.parse(charsDataElement.textContent) : [];
+
+        // Portal: ย้าย popup ออกจาก .content (ที่มี transform) ไปต่อกับ body
+        // เพื่อให้ position:fixed ของ overlay ผูกกับ viewport จริง ๆ
+        var popupOverlay = document.getElementById('charPopupOverlay');
+        if (popupOverlay && popupOverlay.parentNode !== document.body) {
+            document.body.appendChild(popupOverlay);
+        }
+
+        window.openCharPopup = function (i) {
+            var c = chars[i] || {};
+            var overlay = document.getElementById('charPopupOverlay');
+            var img = document.getElementById('charPopupImg');
+            var ph = document.getElementById('charPopupPlaceholder');
+
+            document.getElementById('charPopupName').textContent = c.name || '';
+            var roleEl = document.getElementById('charPopupRole');
+            roleEl.textContent = c.role || '';
+            roleEl.style.display = c.role ? 'inline-block' : 'none';
+
+            var skillTextEl = document.getElementById('charPopupSkill');
+            skillTextEl.textContent = c.skill || '';
+            skillTextEl.style.display = c.skill ? 'block' : 'none';
+
+            var divEl = document.getElementById('charPopupDivider');
+            var titleEl = document.getElementById('charPopupSkillsTitle');
+            var selectorEl = document.getElementById('charSkillSelector');
+            var displayEl = document.getElementById('charSkillDisplay');
+
+            if (c.skills && c.skills.length > 0) {
+                divEl.style.display = 'block';
+                titleEl.style.display = 'block';
+                selectorEl.style.display = 'flex';
+                selectorEl.innerHTML = '';
+
+                c.skills.forEach(function (sk, idx) {
+                    var btn = document.createElement('button');
+                    btn.className = 'char-skill-btn';
+
+                    var iconHtml = sk.image
+                        ? '<img src="/img/skill/' + sk.skill_id + '" class="char-skill-icon">'
+                        : '<div class="char-skill-icon char-skill-placeholder">⚡</div>';
+
+                    btn.innerHTML = iconHtml;
+
+                    btn.onclick = function () {
+                        // Remove active from all
+                        var btns = selectorEl.getElementsByClassName('char-skill-btn');
+                        for (var j = 0; j < btns.length; j++) {
+                            btns[j].classList.remove('active');
+                        }
+                        // Set this to active
+                        btn.classList.add('active');
+
+                        // Update display area
+                        var keyEl = document.getElementById('charSkillKey');
+                        if (sk.skill_key) {
+                            keyEl.textContent = sk.skill_key;
+                            keyEl.style.display = 'inline-block';
+                        } else {
+                            keyEl.style.display = 'none';
+                        }
+
+                        document.getElementById('charSkillName').textContent = sk.name;
+                        document.getElementById('charSkillDesc').textContent = sk.description || 'No description available.';
+                    };
+
+                    selectorEl.appendChild(btn);
+                });
+
+                // Auto click first skill
+                if (selectorEl.firstChild) {
+                    selectorEl.firstChild.onclick();
+                    displayEl.style.display = 'block';
+                }
+            } else {
+                divEl.style.display = (!c.skill) ? 'none' : 'block';
+                titleEl.style.display = 'none';
+                selectorEl.style.display = 'none';
+                displayEl.style.display = 'none';
+            }
+
+            // Remove any existing video/iframe
+            var wrap = document.getElementById('charPopupImgWrap');
+            var oldVid = wrap.querySelector('video');
+            if (oldVid) { oldVid.pause(); wrap.removeChild(oldVid); }
+            var oldIframe = wrap.querySelector('iframe');
+            if (oldIframe) { wrap.removeChild(oldIframe); }
+
+            function isYouTubeUrl(url) {
+                return /youtube\.com|youtu\.be/i.test(url || '');
+            }
+            function getYouTubeEmbedUrl(url) {
+                var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                if (!m) return url;
+                var vid = m[1];
+                return 'https://www.youtube.com/embed/' + vid + '?autoplay=1&mute=1&loop=1&playlist=' + vid + '&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1';
+            }
+
+            if (c.has_video) {
+                if (c.video_url && isYouTubeUrl(c.video_url)) {
+                    // YouTube → iframe (no controls, no branding — styled via CSS)
+                    var iframe = document.createElement('iframe');
+                    iframe.src = getYouTubeEmbedUrl(c.video_url);
+                    iframe.className = 'char-popup-video';
+                    iframe.setAttribute('frameborder', '0');
+                    iframe.setAttribute('allow', 'autoplay; encrypted-media');
+                    wrap.insertBefore(iframe, wrap.firstChild);
+
+                } else if (c.video_url) {
+                    // Direct URL → video element with URL
+                    var vid = document.createElement('video');
+                    vid.src = c.video_url;
+                    vid.autoplay = true;
+                    vid.muted = true;
+                    vid.loop = true;
+                    vid.playsInline = true;
+                    vid.className = 'char-popup-video';
+                    wrap.insertBefore(vid, wrap.firstChild);
+                } else {
+                    // Blob video → use API
+                    var vid = document.createElement('video');
+                    vid.src = '/api/character_video/' + c.character_id;
+                    vid.autoplay = true;
+                    vid.muted = true;
+                    vid.loop = true;
+                    vid.playsInline = true;
+                    vid.preload = 'auto';
+                    vid.className = 'char-popup-video';
+                    wrap.insertBefore(vid, wrap.firstChild);
+                }
+                img.style.display = 'none';
+                ph.style.display = 'none';
+            } else if (c.image) {
+                img.src = '/img/character/' + c.character_id;
+                img.style.display = '';
+                ph.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                ph.style.display = '';
+            }
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeCharPopup = function (e) {
+            if (e && e.target !== document.getElementById('charPopupOverlay')) return;
+            // Stop and remove video/iframe
+            var wrap = document.getElementById('charPopupImgWrap');
+            var vid = wrap.querySelector('video');
+            if (vid) { vid.pause(); vid.parentNode.removeChild(vid); }
+            var iframe = wrap.querySelector('iframe');
+            if (iframe) { iframe.parentNode.removeChild(iframe); }
+            document.getElementById('charPopupOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        };
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeCharPopup();
+        });
+    })();
+
+    window.filterCharRole = function (role, btn) {
+        document.querySelectorAll('.char-role-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var cards = document.querySelectorAll('#charGrid .char-card');
+        var visibleCount = 0;
+        cards.forEach(function (card) {
+            var match = role === 'all' || card.getAttribute('data-role') === role;
+            card.classList.toggle('char-hidden', !match);
+            if (match) visibleCount++;
+        });
+        var moreText = document.getElementById('charShowMoreText');
+        if (moreText) {
+            var label = role === 'all' ? 'ทั้งหมด ' + visibleCount + ' ตัว' : role + ' ' + visibleCount + ' ตัว';
+            moreText.setAttribute('data-full', label);
+            if (!charExpanded) moreText.textContent = label;
+        }
+    };
+
+    var charExpanded = false;
+    window.toggleCharGrid = function () {
+        var grid = document.getElementById('charGrid');
+        var icon = document.getElementById('charToggleIcon');
+        var moreBtn = document.getElementById('charShowMore');
+        var moreText = document.getElementById('charShowMoreText');
+        var moreIcon = document.getElementById('charShowMoreIcon');
+        charExpanded = !charExpanded;
+        if (charExpanded) {
+            grid.classList.remove('char-grid-collapsed');
+            grid.classList.add('char-grid-expanded');
+            icon.style.transform = 'rotate(180deg)';
+            moreText.textContent = 'ย่อลง';
+            moreIcon.textContent = '▴';
+        } else {
+            grid.classList.remove('char-grid-expanded');
+            grid.classList.add('char-grid-collapsed');
+            icon.style.transform = '';
+            moreText.textContent = moreText.getAttribute('data-full');
+            moreIcon.textContent = '▾';
+            grid.closest('.char-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+        var moreText = document.getElementById('charShowMoreText');
+        if (moreText) moreText.setAttribute('data-full', moreText.textContent);
+    });
+</script>
+{% endif %}
+
+{# ===== FEATURED PLAYERS BY ROLE ===== #}
+{% if top_players %}
+<div class="spotlight-section" data-reveal data-delay="2">
+    <div class="spotlight-header">
+        <h2>⭐ Featured Players</h2>
+        <span class="spotlight-sub">Daily spotlight · {{ top_players | length }} roles</span>
+    </div>
+    <div class="spotlight-grid">
+        {% for p in top_players %}
+        <a href="/player/{{ p.player_id }}" class="spotlight-card">
+            <div class="spotlight-role-tag" data-role="{{ p.role }}">{{ p.role }}</div>
+            <div class="spotlight-avatar">
+                {% if p.image %}
+                <img src="/img/player/{{ p.player_id }}" alt="{{ p.nickname }}">
+                {% else %}
+                <div class="spotlight-avatar-ph">🕹️</div>
+                {% endif %}
+            </div>
+            <div class="spotlight-info">
+                <div class="spotlight-nick">{{ p.nickname }}</div>
+                <div class="spotlight-team">{{ p.team_name or '—' }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# ===== LP GRID ===== #}
+<div class="lp-grid">
+
+    {# TOURNAMENTS #}
+    <div class="lp-section lp-section-wide" data-reveal>
+        <div class="lp-header"><span>🏆</span>
+            <h3>Tournaments</h3>
+        </div>
+        <div class="lp-body">
+            {% if game_tournaments %}
+            <div class="t-card-grid">
+                {% for t in game_tournaments %}
+                <a href="/tournament/{{ t.tournament_id }}" class="t-card">
+                    <div class="t-card-thumb">
+                        {% if t.bg_image %}
+                        <img src="/img/tournament_bg/{{ t.tournament_id }}" alt="{{ t.name }}" class="t-card-img">
+                        {% else %}
+                        <div class="t-card-placeholder">🏆</div>
+                        {% endif %}
+                    </div>
+                    <div class="t-card-body">
+                        <div class="t-card-name">{{ t.name }}</div>
+                        <div class="t-card-meta">
+                            <span>📅 {{ t.date or 'TBA' }}</span>
+                            <span>📍 {{ t.location or 'TBA' }}</span>
+                        </div>
+                        {% if t.prize_pool %}<div class="t-card-prize">💰 ${{ "{:,}".format(t.prize_pool) }}</div>{%
+                        endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">ยังไม่มีข้อมูล Tournament</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# RECENT MATCHES #}
+    <div class="lp-section lp-section-wide" data-reveal data-delay="1">
+        <div class="lp-header"><span>⚔️</span>
+            <h3>Recent Matches</h3>
+        </div>
+        <div class="lp-body">
+            {% if game_matches %}
+            {% for m in game_matches %}
+            <div class="match-row-lp">
+                <div class="mr-date">
+                    {{ m.match_date or 'TBA' }}<br>
+                    <span style="color:#666;">{% if m.match_time %}{{ m.match_time.strftime('%H:%M') }}{% endif
+                        %}</span>
+                </div>
+                <div class="mr-team">{{ m.team1_name }}</div>
+                <div class="mr-vs">VS</div>
+                <div class="mr-team right">{{ m.team2_name }}</div>
+                <div style="font-size:11px; color:#555; flex-shrink:0;">{{ m.tournament_name }}</div>
+                {% if m.stream_url %}<a href="{{ m.stream_url }}" target="_blank" class="mr-stream">▶ Live</a>{% endif
+                %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">ยังไม่มีข้อมูล Match</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ===== TEAMS & PLAYERS แยกตาม Tournament ===== #}
+    <div class="lp-section lp-section-wide" style="overflow:visible;" data-reveal data-delay="2">
+        <div class="lp-header"><span>👥</span>
+            <h3>Teams & Players</h3>
+        </div>
+        <div class="lp-body" style="max-height:none;padding:20px;">
+            {% if game_teams %}
+            {% set seen_tids = namespace(v=[]) %}
+
+            {% for team in game_teams %}
+            {% if team.tournament_id not in seen_tids.v %}
+            {% set _ = seen_tids.v.append(team.tournament_id) %}
+            {% set count_t = namespace(n=0) %}
+            {% for tt in game_teams %}{% if tt.tournament_id == team.tournament_id %}{% set count_t.n = count_t.n + 1
+            %}{% endif %}{% endfor %}
+            <div class="tp-tourney-block">
+                <div class="tp-tourney-label">
+                    <span class="tp-tourney-icon">🏆</span>
+                    <span class="tp-tourney-name">{{ team.tournament_name }}</span>
+                    <span class="tp-tourney-count">{{ count_t.n }} teams</span>
+                </div>
+                <div class="tp-team-grid">
+                    {% endif %}
+
+                    {% set tplayers = [] %}
+                    {% for p in game_players %}
+                    {% if p.team_id == team.team_id and p.tournament_id == team.tournament_id %}{% set _ =
+                    tplayers.append(p) %}{% endif %}
+                    {% endfor %}
+
+                    <div class="tp-team-card">
+                        <div class="tp-team-head"
+                            onclick="toggleTeamCard('{{ team.tournament_id }}-{{ team.team_id }}')">
+                            <div class="tp-logo-wrap">
+                                {% if team.logo %}<img src="/img/team_logo/{{ team.team_id }}"
+                                    alt="{{ team.team_name }}" class="tp-logo">
+                                {% else %}<div class="tp-logo-ph">👥</div>{% endif %}
+                            </div>
+                            <div class="tp-team-meta">
+                                <div class="tp-team-name">{{ team.team_name }}</div>
+                                <div class="tp-team-sub">{{ team.player_count }} players</div>
+                            </div>
+                            <div class="tp-card-actions">
+                                <a href="/team/{{ team.team_id }}" class="tp-view-btn"
+                                    onclick="event.stopPropagation()">ดูทีม</a>
+                                {% if tplayers %}<span class="tp-expand-icon"
+                                    id="icon-{{ team.tournament_id }}-{{ team.team_id }}">▾</span>{% endif %}
+                            </div>
+                        </div>
+                        {% if tplayers %}
+                        <div class="tp-players-panel" id="pp-{{ team.tournament_id }}-{{ team.team_id }}">
+                            {% for p in tplayers %}
+                            <a href="/player/{{ p.player_id }}" class="tp-player-chip">
+                                {% if p.image %}<img src="/img/player/{{ p.player_id }}" alt="{{ p.nickname }}">
+                                {% else %}<div class="tp-player-ph">🕹️</div>{% endif %}
+                                <div class="tp-player-info">
+                                    <span class="tp-player-nick">{{ p.nickname }}</span>
+                                    {% if p.role %}<span class="tp-player-role">{{ p.role }}</span>{% endif %}
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if loop.last %}
+                </div>
+            </div>
+            {% elif game_teams[loop.index].tournament_id != team.tournament_id %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% endfor %}
+
+    {% else %}
+    <div class="empty-state">ยังไม่มีข้อมูลทีม</div>
+    {% endif %}
+</div>
+</div>
+
+</div>
+<script src="/static/game-detail-page.js"></script>
+
+
+{% endblock %}

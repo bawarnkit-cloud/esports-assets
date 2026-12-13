@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tournament.name }}{% endblock %}
+
+{% block bg_video %}
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline
+       data-src-pc="/static/videos/tokyo.mp4"
+       data-src-mobile="/static/videos/tourmb.mp4">
+</video>
+{% endblock %}
+
+{% block content %}
+
+{% if is_admin %}
+<div class="admin-bar" data-reveal>
+    <span class="admin-bar-label">Admin</span>
+    <div class="admin-bar-sep"></div>
+    <a href="#" onclick="feOpen('editTournamentPopup');return false;">✏️ Edit Tournament</a>
+    <a href="/admin?tab=scores">📊 Matches</a>
+    <a href="/admin" class="ab-primary">⚙️ Admin Panel</a>
+</div>
+
+{# ── Edit Tournament Popup ── #}
+<div class="fe-modal" id="editTournamentPopup">
+    <div class="fe-modal-card">
+        <button class="fe-modal-close" onclick="feClose('editTournamentPopup')">&times;</button>
+        <h2>Edit Tournament</h2>
+        <form method="POST" action="/admin/edit_tournament/{{ tournament.tournament_id }}" enctype="multipart/form-data">
+            <input type="hidden" name="redirect_to" value="/tournament/{{ tournament.tournament_id }}">
+            <div class="fe-row">
+                <label>Name</label>
+                <input type="text" name="name" value="{{ tournament.name }}" required>
+            </div>
+            <div class="fe-row">
+                <label>Game</label>
+                <select name="game_id">
+                    <option value="">-- Select Game --</option>
+                    {% for g in all_games %}
+                    <option value="{{ g.game_id }}" {% if g.game_id == tournament.game_id %}selected{% endif %}>{{ g.game_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="fe-row-inline">
+                <div class="fe-row">
+                    <label>Location</label>
+                    <input type="text" name="location" value="{{ tournament.location or '' }}">
+                </div>
+                <div class="fe-row">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ tournament.date or '' }}">
+                </div>
+            </div>
+            <div class="fe-row">
+                <label>Background Image</label>
+                <input type="file" name="background_image" accept="image/*">
+            </div>
+            <button type="submit" class="fe-modal-submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{# ===== TOURNAMENT HERO ===== #}
+{% if tournament.bg_image %}
+<div class="tournament-hero" data-reveal
+    style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%), url('/img/tournament_bg/{{ tournament.tournament_id }}') center/cover no-repeat;">
+    {% else %}
+    <div class="tournament-hero" data-reveal
+        style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%);">
+        {% endif %}
+        <div style="margin-right:16px; flex-shrink:0;">
+            {% if tournament.game_logo %}
+            <img src="/img/game_logo/{{ tournament.game_id }}" alt="{{ tournament.game_name }}" style="width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 20px rgba(0,0,0,0.5));">
+            {% else %}
+            <div style="font-size:72px;line-height:1;text-shadow: 0 4px 20px rgba(0,0,0,0.5);">🏆</div>
+            {% endif %}
+        </div>
+        <div style="text-shadow: 0 4px 12px rgba(0,0,0,0.8);">
+            <h1>{{ tournament.name }}</h1>
+            <p>🎮 {{ tournament.game_name }}</p>
+            <p>📍 {{ tournament.location or "TBA" }}</p>
+            <p>📅 {{ tournament.date or "TBA" }}</p>
+        </div>
+    </div>
+
+    {# ===== FEATURED PLAYERS ===== #}
+    {% if top_players %}
+    <div class="banner-players-section" data-reveal data-delay="1">
+        <div class="spotlight-header">
+            <h2>⭐ Featured Players</h2>
+            <span class="spotlight-sub">Daily spotlight · {{ top_players | length }} roles</span>
+        </div>
+        <div class="banner-players-grid">
+            {% for p in top_players %}
+            <a href="/player/{{ p.player_id }}" class="banner-player-card">
+                <div class="banner-player-img">
+                    {% if p.image %}
+                    <img src="/img/player/{{ p.player_id }}" alt="{{ p.nickname }}">
+                    {% else %}
+                    <div class="banner-player-ph">🕹️</div>
+                    {% endif %}
+                </div>
+                <div class="banner-player-overlay"></div>
+                <div class="banner-role-tag">{{ p.role }}</div>
+                <div class="banner-player-info">
+                    <div class="banner-player-nick">{{ p.nickname }}</div>
+                    <div class="banner-player-team">{{ p.team_name or '—' }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# ===== STANDINGS ===== #}
+    {% if standings or is_admin %}
+    <div class="t-standings-section" data-reveal data-delay="2">
+        <div class="t-standings-header">
+            <h2>🏅 Final Standings</h2>
+        </div>
+
+        {% if standings %}
+        <div class="t-standings-table-wrap">
+            <table class="t-standings-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">Rank</th>
+                        <th>Team</th>
+                        <th>Prize</th>
+                        {% if is_admin %}<th style="width:60px;"></th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in standings %}
+                    <tr class="t-standing-row {% if s.placement == 1 %}gold{% elif s.placement == 2 %}silver{% elif s.placement == 3 %}bronze{% endif %}">
+                        <td class="t-standing-rank">
+                            {% if s.placement == 1 %}🥇
+                            {% elif s.placement == 2 %}🥈
+                            {% elif s.placement == 3 %}🥉
+                            {% else %}#{{ s.placement }}
+                            {% endif %}
+                        </td>
+                        <td class="t-standing-team">
+                            <a href="/team/{{ s.team_id }}" class="t-standing-team-link">
+                                {% if s.logo %}
+                                <img src="/img/team_logo/{{ s.team_id }}" alt="">
+                                {% endif %}
+                                <span>{{ s.team_name }}</span>
+                            </a>
+                        </td>
+                        <td class="t-standing-prize">{{ s.prize or '—' }}</td>
+                        {% if is_admin %}
+                        <td>
+                            <form method="POST" action="/tournament/{{ tournament.tournament_id }}/standing/{{ s.standing_id }}/delete"
+                                  onsubmit="return confirm('ลบอันดับนี้?')" style="display:inline;">
+                                <button type="submit" class="t-standing-del">✕</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color:rgba(255,255,255,0.3); text-align:center; padding:20px 0;">ยังไม่มีข้อมูลอันดับ</p>
+        {% endif %}
+
+        {% if is_admin %}
+        <div class="t-standings-admin">
+            <h4>เพิ่มอันดับ</h4>
+            <form method="POST" action="/tournament/{{ tournament.tournament_id }}/standing" class="t-standings-form">
+                <select name="placement" required>
+                    <option value="">-- อันดับ --</option>
+                    {% for i in range(1, 17) %}
+                    <option value="{{ i }}">#{{ i }}</option>
+                    {% endfor %}
+                </select>
+                <select name="team_id" required>
+                    <option value="">-- เลือกทีม --</option>
+                    {% for t in tournament_teams %}
+                    <option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="prize" placeholder="Prize (e.g. $50,000)">
+                <button type="submit" class="t-standings-add-btn">+ เพิ่ม</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {# ===== VIEW TABS ===== #}
+    {% if matches %}
+    <div class="trn-view-tabs" data-reveal>
+        <button class="trn-tab-btn active" id="tabBtnMatches" onclick="switchTab('matches')">🎮 Matches</button>
+        <button class="trn-tab-btn" id="tabBtnTimeline" onclick="switchTab('timeline')">📅 Timeline</button>
+        <button class="trn-tab-btn" id="tabBtnBracket" onclick="switchTab('bracket')">🏆 Bracket</button>
+    </div>
+
+    {# ===== MATCHES VIEW ===== #}
+    <div id="viewMatches" class="trn-view-panel">
+    {% set current_date = namespace(val=None) %}
+    {% for m in matches %}
+    {% if m.match_date != current_date.val %}
+    {% set current_date.val = m.match_date %}
+    <div class="t-date-label">📅 {{ m.match_date }}</div>
+    {% endif %}
+    <div class="t-match-card" style="cursor:pointer;" onclick="window.location='/match/{{ m.match_id }}'">
+        <div class="t-match-num">MATCH<br>{{ m.match_number or loop.index }}</div>
+        <div class="t-match-grid">
+            <div class="t-team-side">
+                {% if m.team1_logo %}<img src="/img/team_logo/{{ m.team1_id }}" alt="">{% endif %}
+                <h4>{{ m.team1_short_name or m.team1_name }}</h4>
+            </div>
+            <div class="t-center-block">
+                {% if m.team1_score is not none and m.team2_score is not none %}
+                <div class="t-scoreboard">
+                    <span class="t-score-num {% if m.team1_score > m.team2_score %}winner{% endif %}">{{ m.team1_score }}</span>
+                    <div class="t-score-divider"></div>
+                    <span class="t-score-num {% if m.team2_score > m.team1_score %}winner{% endif %}">{{ m.team2_score }}</span>
+                </div>
+                {% else %}
+                <span class="t-match-time">{% if m.match_time %}{{ m.match_time.strftime('%H:%M') }}{% else %}<span>TBA</span>{% endif %}</span>
+                <span class="t-vs-label">VS</span>
+                {% endif %}
+            </div>
+            <div class="t-team-side right">
+                <h4>{{ m.team2_short_name or m.team2_name }}</h4>
+                {% if m.team2_logo %}<img src="/img/team_logo/{{ m.team2_id }}" alt="">{% endif %}
+            </div>
+        </div>
+        <div class="t-vote-strip" onclick="event.stopPropagation()">
+            <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team1_id }}" style="display:inline;">
+                <button type="submit" class="t-vote-pill {% if user_votes.get(m.match_id) == m.team1_id %}voted{% endif %}">
+                    <span>{{ m.team1_short_name or m.team1_name }}</span>
+                    <span class="t-v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team1_id, 0) }}</span>
+                </button>
+            </form>
+            <form method="POST" action="/vote/{{ m.match_id }}/{{ m.team2_id }}" style="display:inline;">
+                <button type="submit" class="t-vote-pill {% if user_votes.get(m.match_id) == m.team2_id %}voted{% endif %}">
+                    <span>{{ m.team2_short_name or m.team2_name }}</span>
+                    <span class="t-v-cnt">{{ vote_counts.get(m.match_id, {}).get(m.team2_id, 0) }}</span>
+                </button>
+            </form>
+            {% if m.stream_url %}<a href="{{ m.stream_url }}" target="_blank" class="t-stream-link">▶ Live</a>{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+
+    {# ===== TIMELINE VIEW ===== #}
+    <div id="viewTimeline" class="trn-view-panel" style="display:none;">
+    <div class="timeline-section">
+        <div class="timeline-header"><h2>📅 Tournament Timeline</h2></div>
+        <div class="timeline-track">
+            {% set tl_date = namespace(val=None, opened=false) %}
+            {% for m in matches %}
+            {% set is_finished = m.team1_score is not none and m.team2_score is not none %}
+            {% set m_date_str = m.match_date | string if m.match_date else 'TBA' %}
+            {% if m_date_str != tl_date.val %}
+            {% if tl_date.opened %}</div>{% endif %}
+            {% set tl_date.val = m_date_str %}
+            {% set tl_date.opened = true %}
+            <div class="tl-day">
+                <div class="tl-day-dot {% if is_finished %}past{% else %}upcoming{% endif %}"></div>
+                <div class="tl-day-label">
+                    <span class="tl-day-date">{{ m_date_str }}</span>
+                    {% if is_finished %}<span class="tl-day-badge past-badge">เสร็จแล้ว</span>
+                    {% else %}<span class="tl-day-badge upcoming-badge">กำลังจะมา</span>{% endif %}
+                </div>
+            </div>
+            <div class="tl-matches">
+            {% endif %}
+            <a href="/match/{{ m.match_id }}" class="tl-match">
+                <div class="tl-match-stripe {% if is_finished %}finished{% else %}upcoming{% endif %}"></div>
+                <div class="tl-match-body">
+                    <div class="tl-team">
+                        {% if m.team1_logo %}<img src="/img/team_logo/{{ m.team1_id }}" class="tl-team-logo" alt="">
+                        {% else %}<div class="tl-team-logo-ph">🛡</div>{% endif %}
+                        <span class="tl-team-name">{{ m.team1_short_name or m.team1_name }}</span>
+                    </div>
+                    <div class="tl-center">
+                        {% if is_finished %}
+                        <div class="tl-score">
+                            <span class="tl-score-n {% if m.team1_score > m.team2_score %}w{% endif %}">{{ m.team1_score }}</span>
+                            <span class="tl-score-sep">:</span>
+                            <span class="tl-score-n {% if m.team2_score > m.team1_score %}w{% endif %}">{{ m.team2_score }}</span>
+                        </div>
+                        {% else %}
+                        {% if m.match_time %}<div class="tl-time">{{ m.match_time.strftime('%H:%M') }}</div>{% else %}<div class="tl-tba">TBA</div>{% endif %}
+                        <div class="tl-vs-label">VS</div>
+                        {% endif %}
+                    </div>
+                    <div class="tl-team right">
+                        <span class="tl-team-name">{{ m.team2_short_name or m.team2_name }}</span>
+                        {% if m.team2_logo %}<img src="/img/team_logo/{{ m.team2_id }}" class="tl-team-logo" alt="">
+                        {% else %}<div class="tl-team-logo-ph">🛡</div>{% endif %}
+                    </div>
+                </div>
+                <div class="tl-match-badge">
+                    <div class="tl-match-num">M<span>{{ loop.index }}</span></div>
+                    <div class="tl-arrow">→</div>
+                </div>
+            </a>
+            {% if loop.last %}</div>{% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    </div>
+
+    {# ===== BRACKET VIEW ===== #}
+    <div id="viewBracket" class="trn-view-panel" style="display:none;">
+    <div class="bracket-section">
+        <div class="bracket-header"><h2>🏆 Tournament Bracket</h2></div>
+        <div class="bracket-scroll">
+            <div class="bracket-grid">
+                {% set brk_dates = [] %}
+                {% for m in matches %}{% if m.match_date not in brk_dates %}{% set _ = brk_dates.append(m.match_date) %}{% endif %}{% endfor %}
+                {% for rd in brk_dates %}
+                {% set rd_matches = matches | selectattr('match_date', 'equalto', rd) | list %}
+                <div class="bracket-round">
+                    <div class="bracket-round-label">Round {{ loop.index }} · {{ rd }}</div>
+                    <div class="bracket-round-matches">
+                        {% for m in rd_matches %}
+                        {% set is_finished = m.team1_score is not none and m.team2_score is not none %}
+                        <a href="/match/{{ m.match_id }}" class="brk-match">
+                            <div class="brk-team {% if is_finished and m.team1_score > m.team2_score %}winner{% endif %}">
+                                {% if m.team1_logo %}<img src="/img/team_logo/{{ m.team1_id }}" class="brk-team-logo" alt="">
+                                {% else %}<div class="brk-team-logo-ph"></div>{% endif %}
+                                <span class="brk-team-name">{{ m.team1_short_name or m.team1_name or 'TBA' }}</span>
+                                {% if is_finished %}<span class="brk-team-score">{{ m.team1_score }}</span>{% endif %}
+                            </div>
+                            <div class="brk-team {% if is_finished and m.team2_score > m.team1_score %}winner{% endif %}">
+                                {% if m.team2_logo %}<img src="/img/team_logo/{{ m.team2_id }}" class="brk-team-logo" alt="">
+                                {% else %}<div class="brk-team-logo-ph"></div>{% endif %}
+                                <span class="brk-team-name">{{ m.team2_short_name or m.team2_name or 'TBA' }}</span>
+                                {% if is_finished %}<span class="brk-team-score">{{ m.team2_score }}</span>{% endif %}
+                            </div>
+                            {% if m.match_time %}<div class="brk-match-time">{{ m.match_time.strftime('%H:%M') }}</div>{% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if not loop.last %}
+                <div class="bracket-connector">
+                    {% for _ in rd_matches %}<div class="brk-line"></div>{% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    </div>
+
+    {% else %}
+    <div class="t-no-matches">ยังไม่มีตารางการแข่งขัน</div>
+    {% endif %}
+
+<style>
+/* ── Tab navigation bar ── */
+.trn-view-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 24px 24px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0;
+}
+
+.trn-tab-btn {
+    position: relative;
+    padding: 10px 22px 14px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255,255,255,0.38);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: color 0.18s;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.trn-tab-btn:hover { color: rgba(255,255,255,0.7); }
+
+.trn-tab-btn.active { color: #fff; }
+
+/* Green underline indicator */
+.trn-tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: #1db954;
+    border-radius: 2px 2px 0 0;
+    transform: scaleX(0);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.trn-tab-btn.active::after { transform: scaleX(1); }
+
+/* Panel */
+.trn-view-panel {
+    min-height: 200px;
+    padding-top: 0;
+}
+</style>
+
+
+<script>
+function switchTab(tab) {
+    ['Matches','Timeline','Bracket'].forEach(function(t) {
+        var panel = document.getElementById('view' + t);
+        var btn   = document.getElementById('tabBtn' + t);
+        if (panel) panel.style.display = (t.toLowerCase() === tab) ? '' : 'none';
+        if (btn)   btn.classList.toggle('active', t.toLowerCase() === tab);
+    });
+}
+</script>
+
+    {% endblock %}

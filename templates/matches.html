@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}All Matches - Esports Hub{% endblock %}
+
+{% block extra_style %}
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/matches.css') }}?v=5">
+{% endblock %}
+
+{% block bg_video %}
+<div class="bg-video-wrap">
+    <video class="bg-video bg-vid active" autoplay muted playsinline webkit-playsinline
+        data-src-pc="/static/videos/matches.mp4" data-src-mobile="/static/videos/tmb1.mp4">
+    </video>
+    <video class="bg-video bg-vid" autoplay muted playsinline webkit-playsinline
+        data-src-pc="/static/videos/matches2.mp4" data-src-mobile="/static/videos/tmb2.mp4"></video>
+</div>
+<script src="/static/bg-crossfade.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="matches-page">
+
+    {# ── MASTHEAD ── #}
+    <div class="mch-masthead" data-reveal>
+        <div class="mch-masthead-inner">
+            <div class="mch-eyebrow">EP-DIA</div>
+            <h1 class="mch-big-title">MATCHES</h1>
+            <div class="mch-count-strip">
+                <span class="mch-count-num">{{ matches | length }}</span>
+                <span class="mch-count-label">แมตช์ทั้งหมด</span>
+            </div>
+        </div>
+
+        {# Search on right — same as trn-search position #}
+        <input class="mch-search" id="mchSearch" placeholder="Search..." oninput="applyFilter()" autocomplete="off">
+    </div>
+
+    {# ── FILTER SUB-BAR ── #}
+    <div class="mch-filter-bar" data-reveal>
+        <div class="mch-pills">
+            <button class="mch-pill active" id="pillAll" onclick="setStatus('all')">ทั้งหมด</button>
+            <button class="mch-pill" id="pillUpcoming" onclick="setStatus('upcoming')">กำลังจะมา</button>
+            <button class="mch-pill" id="pillFinished" onclick="setStatus('finished')">เสร็จแล้ว</button>
+        </div>
+
+        <select class="mch-select" id="mchTrnSelect" onchange="applyFilter()">
+            <option value="">— ทุก Tournament —</option>
+            {% for t in all_tournaments %}
+            <option value="{{ t.tournament_id }}">{{ t.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {# ── MATCH LIST ── #}
+    <div class="mch-list" id="mchGrid" data-reveal data-delay="1">
+        {% if matches %}
+        {% for m in matches %}
+        {% set is_finished = m.team1_score is not none and m.team2_score is not none %}
+        {% set is_today = m.match_date and m.match_date.strftime('%Y-%m-%d') == now_date %}
+        {% set status_key = 'finished' if is_finished else ('live' if is_today else 'upcoming') %}
+
+        <a href="/match/{{ m.match_id }}" class="mch-row"
+            data-name="{{ (m.team1_name or '') | lower }} {{ (m.team2_name or '') | lower }} {{ (m.tournament_name or '') | lower }}"
+            data-status="{{ status_key }}" data-trn="{{ m.tournament_id or '' }}">
+
+            <div class="mch-row-fill"></div>
+
+            <div class="mch-stripe {{ status_key }}"></div>
+
+            <div class="mch-num">{{ "%02d" % loop.index }}</div>
+
+            <div class="mch-body">
+                <div class="mch-team">
+                    {% if m.team1_logo %}
+                    <img src="/img/team_logo/{{ m.team1_id }}" class="mch-logo" alt="" loading="lazy">
+                    {% else %}
+                    <div class="mch-logo-ph">🛡</div>
+                    {% endif %}
+                    <span class="mch-team-name">{{ m.team1_name or 'TBA' }}</span>
+                </div>
+
+                <div class="mch-center">
+                    {% if is_finished %}
+                    <div class="mch-score">
+                        <span class="mch-score-n {% if m.team1_score > m.team2_score %}w{% endif %}">{{ m.team1_score
+                            }}</span>
+                        <span class="mch-score-sep">:</span>
+                        <span class="mch-score-n {% if m.team2_score > m.team1_score %}w{% endif %}">{{ m.team2_score
+                            }}</span>
+                    </div>
+                    {% else %}
+                    {% if m.match_time %}
+                    <div class="mch-time">{{ m.match_time.strftime('%H:%M') }}</div>
+                    {% else %}
+                    <div class="mch-tba">TBA</div>
+                    {% endif %}
+                    <div class="mch-vs">VS</div>
+                    {% endif %}
+                </div>
+
+                <div class="mch-team right">
+                    <span class="mch-team-name">{{ m.team2_name or 'TBA' }}</span>
+                    {% if m.team2_logo %}
+                    <img src="/img/team_logo/{{ m.team2_id }}" class="mch-logo" alt="" loading="lazy">
+                    {% else %}
+                    <div class="mch-logo-ph">🛡</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mch-tags">
+                {% if m.tournament_name %}
+                <span class="mch-tag">
+                    <img src="/static/images/Tour.png" alt="">{{ m.tournament_name }}
+                </span>
+                {% endif %}
+                {% if m.match_date %}
+                <span class="mch-tag date">
+                    <img src="/static/images/score-board.png" alt="">{{ m.match_date }}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="mch-go">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+            </div>
+
+        </a>
+        {% endfor %}
+        {% else %}
+        <div class="mch-empty">ยังไม่มีแมตช์</div>
+        {% endif %}
+    </div>
+
+    <div id="mchEmpty" class="mch-empty" style="display:none;">ไม่พบแมตช์ที่ค้นหา</div>
+</div>
+
+<script>
+    var _currentStatus = 'all';
+
+    function setStatus(s) {
+        _currentStatus = s;
+        // Update pill active state
+        ['All', 'Upcoming', 'Finished'].forEach(function (x) {
+            var btn = document.getElementById('pill' + x);
+            if (btn) btn.classList.toggle('active', x.toLowerCase() === s);
+        });
+        applyFilter();
+    }
+
+    function applyFilter() {
+        var q = (document.getElementById('mchSearch').value || '').toLowerCase().trim();
+        var trn = (document.getElementById('mchTrnSelect').value || '').trim();
+        var rows = document.querySelectorAll('#mchGrid .mch-row');
+        var visible = 0;
+
+        rows.forEach(function (row) {
+            var matchStatus = _currentStatus === 'all' || row.dataset.status === _currentStatus;
+            var matchTrn = !trn || row.dataset.trn === trn;
+            var matchSearch = !q || (row.dataset.name || '').indexOf(q) !== -1;
+            var show = matchStatus && matchTrn && matchSearch;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        var empty = document.getElementById('mchEmpty');
+        if (empty) empty.style.display = visible === 0 ? '' : 'none';
+    }
+</script>
+
+{% endblock %}

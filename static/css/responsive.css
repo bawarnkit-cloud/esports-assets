@@ -1,0 +1,1047 @@
+/* =============================================================================
+   RESPONSIVE — Mobile-first Media Queries for all pages
+   ============================================================================= */
+
+/* =============================================================================
+   TABLET  (max-width: 768px)
+   ============================================================================= */
+@media (max-width: 768px) {
+
+    /* ── HTML & Body — edge-to-edge fullscreen ── */
+    html {
+        width: 100%;
+        height: 100%;
+        height: -webkit-fill-available;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    body {
+        --bg-blur: var(--bg-blur-mobile);
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        min-height: 100dvh;
+        min-height: -webkit-fill-available;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    /* ── Background Video — Mobile fullscreen (dvh fix) ── */
+
+    /*
+     * ใช้ --vh ที่คำนวณจาก JS (window.innerHeight) เพื่อหลีกเลี่ยง
+     * ปัญหา URL bar ของ iOS Safari / Android Chrome
+     * Fallback ลำดับ: 100dvh → 100svh → calc(var(--vh,1vh)*100) → 100vh
+     */
+    .bg-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+
+        height: 100vh;                    /* PC / fallback */
+        height: -webkit-fill-available;   /* Safari iOS legacy */
+        height: 100lvh;                   /* Large viewport — ครอบคลุมตอน URL bar ซ่อน */
+        height: calc(var(--vh, 1vh) * 100); /* JS-driven (ทุก browser — ค่าสุดท้าย ชนะ) */
+
+        object-fit: cover;
+        object-position: center center;
+        transform: none;
+        z-index: 0;
+    }
+
+    .bg-video-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+
+        height: 100vh;
+        height: -webkit-fill-available;
+        height: 100lvh;
+        height: calc(var(--vh, 1vh) * 100);
+
+        overflow: hidden;
+    }
+
+    .bg-video-wrap .bg-vid {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        transform: none;
+    }
+
+    /* ── Content — edge-to-edge scroll over video ── */
+    .content {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100dvh;
+        min-height: -webkit-fill-available;
+        padding: 12px;
+        padding-top: 16px;
+        padding-bottom: 40px;
+        background: rgba(0, 0, 0, 0.25);
+        overflow: visible;
+    }
+
+    /* ── Global Profile Widget ── */
+    .global-profile-wrap {
+        top: 12px;
+        right: 14px;
+        gap: 8px;
+    }
+
+    .global-admin-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+    }
+
+    .global-profile {
+        padding: 3px 10px 3px 3px;
+    }
+
+    .global-profile img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .global-username {
+        font-size: 12px;
+    }
+
+    /* ── FAB Navigation ── */
+    .fab-container {
+        bottom: 20px;
+        right: 16px;
+    }
+
+    .fab-main {
+        width: 52px;
+        height: 52px;
+    }
+
+    /* ── Flash Messages ── */
+    .flash-container {
+        right: 12px;
+        left: 12px;
+        max-width: none;
+    }
+
+    /* ── Back Button ── */
+    .back-btn {
+        font-size: 12px;
+        padding: 6px 12px;
+        margin-bottom: 16px;
+    }
+
+    /* ── Tables ── */
+    table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .site-footer {
+        margin-top: 40px;
+        padding: 24px 0 0;
+    }
+
+    /* ==========================================================================
+       HOME PAGE
+       ========================================================================== */
+
+    /* Hero Banner */
+    .mhb-wrap {
+        height: 240px;
+        border-radius: 12px;
+    }
+
+    .mhb-content {
+        padding: 0 20px;
+    }
+
+    .mhb-vs-row {
+        gap: 16px;
+        max-width: 100%;
+    }
+
+    .mhb-team img {
+        width: 56px;
+        height: 56px;
+        padding: 5px;
+    }
+
+    .mhb-team-name {
+        font-size: 13px;
+    }
+
+    .mhb-score {
+        font-size: 32px;
+    }
+
+    .mhb-vs {
+        font-size: 22px;
+        padding: 8px 20px;
+        border-radius: 12px;
+    }
+
+    .mhb-tournament {
+        font-size: 8px;
+        padding: 3px 10px;
+        margin-bottom: 12px;
+    }
+
+    /* Quick Access */
+    .quick-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .quick-card .quick-icon {
+        width: 44px !important;
+        height: 44px !important;
+        font-size: 18px;
+    }
+
+    .quick-card .quick-text span {
+        font-size: 12px !important;
+    }
+
+    .quick-card .quick-text small {
+        font-size: 10px;
+    }
+
+    /* Featured Games */
+    .featured-games {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .featured-game {
+        width: 130px !important;
+    }
+
+    .featured-game-img {
+        width: 130px !important;
+        height: 130px !important;
+        padding: 12px;
+    }
+
+    .featured-game h4 {
+        font-size: 12px !important;
+    }
+
+    /* Teams Row */
+    .teams-row {
+        gap: 12px;
+        padding: 0 36px 8px;
+        margin-bottom: 24px;
+    }
+
+    .team-item {
+        width: 70px !important;
+    }
+
+    .team-item img {
+        width: 70px !important;
+        height: 70px !important;
+        padding: 8px;
+    }
+
+    .team-item .fav-btn img,
+    .featured-game .fav-btn img {
+        width: 13px !important;
+        height: 13px !important;
+        padding: 0 !important;
+    }
+
+    .team-item h4 {
+        font-size: 10px !important;
+    }
+
+    .teams-arrow {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+    }
+
+    /* Section Headers */
+    .section-header h2,
+    .index-section-head h2 {
+        font-size: 16px;
+    }
+
+    .section-header a,
+    .index-section-head a {
+        font-size: 10px;
+    }
+
+    /* Live Ticker */
+    .live-ticker {
+        height: 30px;
+        margin-bottom: 20px;
+    }
+
+    .ticker-label {
+        font-size: 8px;
+        padding: 0 8px;
+    }
+
+    .ticker-item {
+        font-size: 11px;
+    }
+
+    /* Search / Topbar */
+    .search-wrapper {
+        max-width: 100%;
+    }
+
+    .topbar {
+        margin-bottom: 16px;
+    }
+
+    /* Stat Counters */
+    .stat-counters {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        padding: 14px 10px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .ico-stat {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    .stat-num {
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: rgba(255,255,255,0.5);
+    }
+
+    /* Fav Chips */
+    .fav-chips {
+        gap: 6px;
+    }
+
+    .fav-chip {
+        font-size: 11px;
+        padding: 5px 10px;
+    }
+
+    /* ==========================================================================
+       GAMES PAGE
+       ========================================================================== */
+    .games-page-header h1 {
+        font-size: 28px;
+    }
+
+    .games-page-header p {
+        font-size: 12px;
+    }
+
+    .games-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .games-search-wrap {
+        max-width: 100%;
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .gc-footer {
+        padding: 10px 12px 12px;
+    }
+
+    .gc-name {
+        font-size: 14px;
+    }
+
+    .ico-h1 {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* Game Detail */
+    .game-detail {
+        max-width: 100%;
+    }
+
+    .game-detail h1 {
+        font-size: 26px;
+    }
+
+    .game-logo {
+        width: 180px;
+    }
+
+    .stat-boxes {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .lp-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .video-container iframe {
+        height: 220px;
+    }
+
+    /* Character Grid */
+    .char-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .char-popup {
+        max-width: 95vw;
+    }
+
+    .char-popup-body h2 {
+        font-size: 22px;
+    }
+
+    .char-skill-selector {
+        gap: 10px;
+    }
+
+    .char-skill-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* ==========================================================================
+       TEAMS PAGE
+       ========================================================================== */
+    .tm-hero-text h1 {
+        font-size: 28px;
+    }
+
+    .tm-search-wrap {
+        max-width: 100%;
+    }
+
+    .tm-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* ==========================================================================
+       TOURNAMENTS PAGE
+       ========================================================================== */
+    .trn-masthead {
+        padding: 28px 20px 24px;
+        border-radius: 16px;
+    }
+
+    .trn-big-title {
+        font-size: clamp(36px, 12vw, 56px);
+    }
+
+    .trn-search {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .trn-row {
+        grid-template-columns: 36px 1fr auto;
+        gap: 12px;
+        padding: 14px 16px 14px 14px;
+    }
+
+    .trn-row-num {
+        font-size: 20px;
+    }
+
+    .trn-row-name {
+        font-size: 14px;
+    }
+
+    .trn-tag {
+        font-size: 9px;
+        padding: 2px 8px;
+    }
+
+    /* Tournament Detail */
+    .tournament-hero {
+        flex-direction: column;
+        padding: 24px 20px;
+        gap: 16px;
+        text-align: center;
+        border-radius: 14px;
+    }
+
+    .tournament-hero h1 {
+        font-size: 26px;
+    }
+
+    .tournament-hero p {
+        font-size: 13px;
+        justify-content: center;
+    }
+
+    .tournaments-list {
+        grid-template-columns: 1fr;
+    }
+
+    /* Match Card in Tournament */
+    .t-match-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        text-align: center;
+    }
+
+    .t-team-side,
+    .t-team-side.right {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .t-team-side img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .t-team-side h4 {
+        font-size: 15px;
+    }
+
+    .t-vote-strip {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .t-vote-pill {
+        min-width: 120px;
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    /* ==========================================================================
+       PLAYERS PAGE
+       ========================================================================== */
+    .players-grid {
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .player-card {
+        width: calc(50% - 8px);
+        min-width: 0;
+    }
+
+    .player-card img {
+        height: 160px;
+    }
+
+    /* Player Detail */
+    .player-hero,
+    .player-cover {
+        height: auto;
+        min-height: 200px;
+    }
+
+    .player-overlay {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .player-avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    /* ==========================================================================
+       PROFILE PAGE
+       ========================================================================== */
+    .ph-wrapper {
+        max-width: 100%;
+    }
+
+    .ph-banner {
+        padding: 24px 20px 20px;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .ph-hero-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .ph-avatar-ring {
+        width: 88px;
+        height: 88px;
+    }
+
+    .ph-avatar-emoji {
+        font-size: 36px;
+    }
+
+    .ph-username {
+        font-size: 26px;
+    }
+
+    .ph-badges {
+        justify-content: center;
+    }
+
+    .ph-stats-row {
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .ph-stat-num {
+        font-size: 22px;
+    }
+
+    .ph-tabs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ph-tab {
+        font-size: 11px;
+        padding: 12px 6px;
+        white-space: nowrap;
+    }
+
+    .ph-panel {
+        padding: 18px;
+    }
+
+    .ph-team-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 10px;
+    }
+
+    .ph-game-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+    }
+
+    .ph-bio {
+        max-width: 100%;
+        text-align: center;
+    }
+
+    /* Profile Edit Modal */
+    .ep-modal {
+        max-width: 95vw;
+        margin: 12px;
+    }
+
+    /* ==========================================================================
+       MATCH DETAIL PAGE
+       ========================================================================== */
+    .md-hero {
+        padding: 28px 16px 24px;
+        border-radius: 14px;
+    }
+
+    .md-hero-matchup {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .md-team {
+        max-width: none;
+        flex-direction: row;
+        gap: 12px;
+    }
+
+    .md-team-logo,
+    .md-team-logo-ph {
+        width: 64px;
+        height: 64px;
+    }
+
+    .md-team-name {
+        font-size: 16px;
+    }
+
+    .md-center {
+        min-width: auto;
+    }
+
+    .md-score {
+        font-size: 42px;
+    }
+
+    .md-vs {
+        font-size: 26px;
+        padding: 10px 24px;
+        border-radius: 12px;
+    }
+
+    .md-divider {
+        width: 80%;
+        height: 1px;
+        margin: 0 auto;
+    }
+
+    .md-vote {
+        flex-direction: column;
+        padding: 14px 16px;
+        gap: 10px;
+    }
+
+    .md-vote-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .md-stream-btn {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .md-info-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    /* ==========================================================================
+       LOGIN PAGE
+       ========================================================================== */
+    body.login-page {
+        position: relative;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        display: block;
+
+        height: 100vh;
+        height: -webkit-fill-available;
+        height: 100dvh;
+        height: calc(var(--vh, 1vh) * 100);
+    }
+
+    body.login-page .bg-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        transform: none;
+        filter: brightness(0.70);
+        z-index: 0;
+    }
+
+    .login-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 100%;
+        min-height: 100vh;
+        min-height: -webkit-fill-available;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+        overflow-y: auto;
+    }
+
+    .glass-card {
+        padding: 32px 24px;
+        border-radius: 18px;
+        margin: 16px;
+        max-width: none;
+    }
+
+    .card-header h1 {
+        font-size: 22px;
+    }
+
+    .input-container input {
+        padding: 14px 14px 14px 40px;
+        font-size: 14px;
+    }
+
+    .btn-glow-login {
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    /* ==========================================================================
+       ADMIN PAGE
+       ========================================================================== */
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+        min-height: 100px;
+    }
+
+    .stat-card .stat-value {
+        font-size: 28px;
+    }
+
+    .section-card {
+        padding: 16px;
+        margin-bottom: 32px;
+    }
+
+    .section-card-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .search-bar {
+        width: 100%;
+    }
+
+    .search-bar:focus {
+        width: 100%;
+    }
+
+    .page-header h1 {
+        font-size: 24px;
+    }
+
+    .modal-content {
+        max-width: 95vw;
+        padding: 24px;
+        margin: 20px auto;
+    }
+
+    .action-group {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .quick-nav-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    /* Team Detail */
+    .team-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+    }
+
+    .team-logo {
+        width: 100px;
+        height: 100px;
+    }
+
+    .game-tabs {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* =============================================================================
+   SMALL MOBILE  (max-width: 480px)
+   ============================================================================= */
+@media (max-width: 480px) {
+
+    .content {
+        padding: 8px;
+        padding-top: 12px;
+    }
+
+    /* ── Home ── */
+    .mhb-wrap {
+        height: 200px;
+    }
+
+    .mhb-team img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .mhb-team-name {
+        font-size: 11px;
+    }
+
+    .mhb-score {
+        font-size: 26px;
+    }
+
+    .mhb-vs {
+        font-size: 18px;
+        padding: 6px 14px;
+    }
+
+    .quick-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* ── Games ── */
+    .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .games-page-header h1 {
+        font-size: 22px;
+    }
+
+    /* ── Tournaments ── */
+    .trn-masthead {
+        padding: 20px 16px;
+    }
+
+    .trn-big-title {
+        font-size: clamp(28px, 14vw, 44px);
+    }
+
+    .trn-row {
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 12px 14px;
+    }
+
+    .trn-row-num {
+        display: none;
+    }
+
+    /* ── Players ── */
+    .player-card {
+        width: 100%;
+    }
+
+    .player-card img {
+        height: 200px;
+    }
+
+    /* ── Match Detail ── */
+    .md-hero {
+        padding: 20px 12px;
+    }
+
+    .md-team-logo,
+    .md-team-logo-ph {
+        width: 52px;
+        height: 52px;
+    }
+
+    .md-score {
+        font-size: 36px;
+    }
+
+    /* ── Profile ── */
+    .ph-banner {
+        padding: 20px 14px;
+    }
+
+    .ph-username {
+        font-size: 22px;
+    }
+
+    .ph-panel {
+        padding: 14px;
+    }
+
+    .ph-team-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ph-game-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* ── Admin ── */
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-nav-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* ── Login ── */
+    .glass-card {
+        padding: 28px 18px;
+        margin: 12px;
+    }
+
+    /* ── Footer ── */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* ── Global Profile ── */
+    .global-profile-wrap {
+        top: 8px;
+        right: 10px;
+    }
+
+    .global-username {
+        display: none;
+    }
+
+    .global-admin-btn {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}

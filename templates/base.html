@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Esports Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=14">
+    <style>
+        .flash-ico {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+            vertical-align: middle;
+            filter: var(--icon-invert);
+        }
+    </style>
+    {% block extra_style %}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    {% block bg_video %}{% endblock %}
+
+    <!-- FAB NAVIGATION -->
+    <div class="fab-container" id="fabContainer">
+        <div class="fab-menu" id="fabMenu">
+            {% block sidebar_title %}{% endblock %}
+
+            {% block sidebar_links %}
+            <a href="/" class="fab-item {% if request.path == '/' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/home.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Home</span>
+            </a>
+            <a href="/games" class="fab-item {% if request.path.startswith('/game') %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/console.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Games</span>
+            </a>
+            <a href="/teams" class="fab-item {% if request.path.startswith('/team') %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/teams.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Teams</span>
+            </a>
+            <a href="/tournaments" class="fab-item {% if request.path.startswith('/tournament') %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/Tour.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Tournaments</span>
+            </a>
+            <a href="/matches" class="fab-item {% if request.path == '/matches' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/score-board.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Matches</span>
+            </a>
+            <a href="/profile" class="fab-item {% if request.path == '/profile' %}active{% endif %}">
+                <span class="nav-icon">
+                    <img src="/static/images/user.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Profile</span>
+            </a>
+            <div class="fab-divider"></div>
+            {% endblock %}
+
+            <a href="/logout" class="fab-item logout">
+                <span class="nav-icon">
+                    <img src="/static/images/log-out.png" alt="" style="width:20px; height:20px; object-fit:contain; filter:var(--icon-invert);">
+                </span>
+                <span>Logout</span>
+            </a>
+        </div>
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()">
+            <span class="fab-icon-bars">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+                </svg>
+            </span>
+            <span class="fab-icon-close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+            </span>
+        </button>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    <div class="flash-container" id="flashContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}" id="flash-{{ loop.index }}">
+            <span class="flash-icon">
+                {% if category == 'success' %}<img src="/static/images/check.png" class="flash-ico">{% elif category ==
+                'error' %}<img src="/static/images/cross.png" class="flash-ico">{% elif category == 'warning' %}<img
+                    src="/static/images/warning.png" class="flash-ico">{% else
+                %}<img src="/static/images/info.png" class="flash-ico">{% endif %}
+            </span>
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+        {% endwith %}
+    </div>
+
+
+    <!-- GLOBAL PROFILE WIDGET -->
+    {% if session.get('user') and not request.path.startswith('/admin') %}
+    <div class="global-profile-wrap">
+        {% if session.get('role') == 'admin' %}
+        <a href="/admin" class="global-admin-btn">
+            <img src="/static/images/adminpn.png"
+                style="width:16px;height:16px;object-fit:contain;vertical-align:middle;filter:var(--icon-invert);">
+            Admin Panel
+        </a>
+        {% endif %}
+        <a href="/profile" class="global-profile">
+            {% if user_avatar %}
+            <img src="/img/my_avatar" alt="{{ session.user }}">
+            {% else %}
+            <span class="global-avatar-fallback"><img src="/static/images/id-card.png"
+                    style="width:20px;height:20px;object-fit:contain;filter:var(--icon-invert);"></span>
+            {% endif %}
+            <span class="global-username">{{ session.user }}</span>
+        </a>
+    </div>
+    {% endif %}
+
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <script>
+            (function () {
+                var path = window.location.pathname;
+                var hide = ['/', '/login', '/admin'];
+                var shouldHide = hide.some(function (p) { return path === p || path.startsWith('/admin'); });
+                if (!shouldHide && window.history.length > 1) {
+                    var btn = document.createElement('a');
+                    btn.href = '#';
+                    btn.onclick = function () { history.back(); return false; };
+                    btn.innerHTML = '<img src="/static/images/back.png" style="width:14px;height:14px;object-fit:contain;vertical-align:middle;filter:var(--icon-invert);"> กลับ';
+                    btn.className = 'back-btn';
+                    document.currentScript.parentNode.insertBefore(btn, document.currentScript.nextSibling);
+                }
+            })();
+        </script>
+
+        <div class="page-body">
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer class="site-footer">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-label">NAVIGATION</div>
+                    <a href="/">Home</a>
+                    <a href="/games">Games</a>
+                    <a href="/teams">Teams</a>
+                    <a href="/tournaments">Tournaments</a>
+                    <a href="/profile">Profile</a>
+                </div>
+                <div class="footer-col">
+                    <div class="footer-label">ACCOUNT</div>
+                    <a href="/profile">My Profile</a>
+                    <a href="/profile">Favorites</a>
+                    <a href="/logout">Logout</a>
+                </div>
+                <div class="footer-col">
+                    <div class="footer-label">PROJECT SE</div>
+                    <p class="footer-desc">Nano</p>
+                    <p class="footer-desc">Hugo</p>
+                    <p class="footer-desc">Benz</p>
+                    <p class="footer-desc">Aom</p>
+                    <p class="footer-desc">New</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 KIMMIN/NANO ©NA/NO</span>
+            </div>
+        </footer>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        /* ── iOS Safari Fullscreen Video Fix ──
+           CSS 100vh/100dvh ไม่เสถียรบน iOS Safari เพราะ dynamic URL bar
+           วิธีนี้ใช้ window.innerHeight + screen.height เพื่อเอาค่าสูงสุดจริง
+           แล้วกำหนดตรงลง element (px) เพื่อให้ video เต็มจอเสมอ */
+        (function () {
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var lastW = 0;
+            var lastH = 0;
+
+            function fixViewport() {
+                var w = window.innerWidth;
+                /* iOS Safari: ใช้ screen.height (large viewport) เพื่อให้ครอบคลุม
+                   ตอน URL bar ซ่อน — จะไม่มีช่องว่างดำด้านล่าง */
+                var h = isIOS ? Math.max(window.innerHeight, screen.height) : window.innerHeight;
+
+                if (w === lastW && h === lastH) return;
+                lastW = w;
+                lastH = h;
+
+                document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+                document.querySelectorAll('.bg-video, .bg-video-wrap').forEach(function (el) {
+                    el.style.width  = w + 'px';
+                    el.style.height = h + 'px';
+                });
+            }
+
+            fixViewport();
+
+            /* ใช้ visualViewport (Safari 13+) เพื่อจับ URL bar เลื่อน */
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', fixViewport);
+            }
+            window.addEventListener('resize', fixViewport);
+            window.addEventListener('orientationchange', function () {
+                setTimeout(fixViewport, 350);
+            });
+        })();
+    </script>
+
+    <script>
+        /* ── Responsive Background Video Loader ──
+           โหลดเฉพาะไฟล์วิดีโอที่ตรงกับขนาดหน้าจอ (PC หรือ Mobile)
+           เพื่อไม่ให้เบราว์เซอร์ดาวน์โหลดทั้ง 2 ไฟล์พร้อมกัน           */
+        (function () {
+            var isMobile = window.innerWidth <= 768;
+            document.querySelectorAll('video[data-src-pc]').forEach(function (vid) {
+                var pc = vid.getAttribute('data-src-pc');
+                var mobile = vid.getAttribute('data-src-mobile');
+                var src = (isMobile && mobile) ? mobile : pc;
+                if (!src) return;
+                var isCrossfade = vid.classList.contains('bg-vid');
+                /* สำหรับกลุ่ม crossfade: เก็บ src ไว้ใน data-src แล้วให้โหลดเฉพาะตัวที่ active
+                   ตัวอื่น ๆ ให้ bg-crossfade.js โหลดตอนจะสลับ (lazy) */
+                if (isCrossfade && !vid.classList.contains('active')) {
+                    vid.setAttribute('data-src', src);
+                    vid.removeAttribute('autoplay');
+                    vid.preload = 'none';
+                    return;
+                }
+                /* อัปเดต src เฉพาะถ้าต่างจากที่โหลดอยู่ (ป้องกัน reload ซ้ำ) */
+                var currentSrc = vid.getAttribute('src') || vid.currentSrc || '';
+                var srcPath = src.split('?')[0];
+                var currentPath = currentSrc.split('?')[0].replace(window.location.origin, '');
+                if (currentPath !== srcPath) {
+                    vid.src = src;
+                    vid.load();
+                    vid.addEventListener('canplay', function () {
+                        vid.play().catch(function () { });
+                    }, { once: true });
+                } else if (vid.paused) {
+                    vid.play().catch(function () { });
+                }
+                if (!isCrossfade) {
+                    vid.addEventListener('ended', function () {
+                        vid.currentTime = 0;
+                        vid.play().catch(function () { });
+                    });
+                }
+            });
+        })();
+    </script>
+
+
+    <script src="{{ url_for('static', filename='base.js') }}" defer></script>
+
+
+    <script>
+    /* ── Frontend Edit Modal helpers ── */
+    function feOpen(id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.add('show'); }
+        document.body.style.overflow = 'hidden';
+    }
+    function feClose(id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.remove('show'); }
+        document.body.style.overflow = '';
+    }
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('fe-modal')) {
+            e.target.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    });
+    </script>
+</body>
+
+</html>
